@@ -257,7 +257,7 @@ img.photo{display:block;width:100%;max-height:320px;object-fit:contain;border-ra
 .lgB .pad button.x{background:none;color:var(--mut);font-size:14px;font-weight:600}
 .lgB .go{height:54px;border-radius:16px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s;margin-top:2px}
 .lgB .go.off{color:#B6ADA4;background:#F6F2ED;font-size:14px;font-weight:500}
-.lgB .go.wait{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;opacity:.55}
+.lgB .go.wait{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--ac) 30%,transparent)}
 .lgB .go.ready{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--ac) 35%,transparent);animation:rise .3s ease-out both}
 .lgB .hint{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
 .lgB .lerr{background:var(--badBg);color:var(--bad);border-radius:12px;padding:9px 12px;font-size:13px}
@@ -274,6 +274,15 @@ img.photo{display:block;width:100%;max-height:320px;object-fit:contain;border-ra
 .lgB .who .ico{width:16px;height:16px}
 .lgB .note{margin-bottom:12px}
 .lgB{max-width:440px;margin:0 auto}
+
+/* Mái hiên cửa tiệm (màn đăng nhập series Kho, chốt 15/12/2026) */
+.lgB{position:relative;padding-top:calc(118px + env(safe-area-inset-top))!important}
+.awn{position:absolute;left:0;right:0;top:0;height:calc(66px + env(safe-area-inset-top));z-index:1;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0) 14px),repeating-linear-gradient(90deg,#5E3A28 0 36px,#7A4E36 36px 72px);
+  box-shadow:inset 0 calc(8px + env(safe-area-inset-top)) 0 #3E2217}
+.awn::after{content:'';position:absolute;left:0;right:0;bottom:-18px;height:18px;
+  background:radial-gradient(circle at 18px 0,#5E3A28 17.5px,transparent 18px) 0 0/72px 18px repeat-x,radial-gradient(circle at 54px 0,#7A4E36 17.5px,transparent 18px) 0 0/72px 18px repeat-x;
+  filter:drop-shadow(0 4px 4px rgba(62,34,23,.18))}
 </style>
 </head>
 <body>
@@ -592,7 +601,7 @@ const lgErr=e=>e?`<div class="lerr"><b>${e.t}</b>${e.code?`<small>${e.code} · l
 function loginView(){
   const exp=LSX.g(LS+'_expired');const gi=GROUPS.find(x=>x[0]===LG.g);
   const btn=LG.chk?`<button class="go ready"><span class="spin"></span>Đang kiểm tra…</button>`:`<button class="go ${LG.pin.length===6?'ready':'wait'}" onclick="lgGo()">Đăng nhập</button>`;
-  const h=`<div class="lgB">${lgHead()}
+  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
   ${exp?`<div class="lerr" style="margin-bottom:10px"><b>Phiên đăng nhập đã hết 30 ngày, vui lòng đăng nhập lại</b><small>DN-05</small></div>`:''}
   <div class="q">Bạn là</div>
   <div class="roles ${LG.g?'has':''}">${GROUPS.map(([g,ic,t,c,bg])=>`<button class="role ${LG.g===g?'on':''}" style="--c:${c};--c-bg:${bg}" onclick="lgPick('${g}')"><span class="ti">${I(ic)}</span>${t}</button>`).join('')}</div>
@@ -630,7 +639,7 @@ function pinView(first){
   const cur=PN.step===1?PN.a:PN.b;
   const lb=PN.step===1?'Tiếp tục':'Lưu mật khẩu mới';
   const btn=PN.chk?`<button class="go ready"><span class="spin"></span>Đang lưu…</button>`:`<button class="go ${cur.length===6?'ready':'wait'}" onclick="pnGo(${first})">${lb}</button>`;
-  const h=`<div class="lgB">${lgHead()}
+  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
   <div class="note">${first?`Chào <b>${esc(me().name)}</b>, lần đầu đăng nhập (hoặc vừa được cấp lại mật khẩu) nên mình đặt mật khẩu riêng nhé`:'Đổi mật khẩu đăng nhập'}</div>
   <div class="card"><div class="step"><i class="on"></i><i class="${PN.step===2?'on':''}"></i></div>
    <div class="who"><b>${PN.step===1?'Mật khẩu mới':'Nhập lại để xác nhận'}</b>&nbsp;· không dùng 111111, 123456</div>
