@@ -451,19 +451,15 @@ img.photo{display:block;width:100%;max-height:320px;object-fit:contain;border-ra
 .mgrp[open] summary .chev{transform:rotate(90deg)}
 .mgrp .list{border-top:1px solid var(--line)}
 .chips.seg .chip:nth-last-child(5),.chips.seg .chip:nth-last-child(5)~.chip{font-size:11.5px;padding:0 2px}
-/* ---- Bản 9: thanh dưới gọn, màu vàng, nghiêng khi bấm; mái hiên rung rinh ---- */
-.nav{background:#FFF8EA;border-top:1px solid #F1E1C2;padding:4px 4px;padding-bottom:max(4px,env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(120,80,20,.06)}
-.nav button{font-size:10.5px;gap:1px;padding:2px 0;color:#9A8466}
-.nav .ico{width:40px;height:26px;padding:3px 10px;border-radius:13px;transition:background .2s}
-.nav button.on{color:#8A5A12;font-weight:700}
-.nav button.on .ico{background:#FBD98A;color:#7A4E0E;stroke-width:2.2}
-.nav button.tap .ico{animation:wig .6s ease-in-out both}
-.nav .bd{right:calc(50% - 24px);top:-2px}
-.awn::after{display:none}
-.awn .flp{position:absolute;left:0;right:0;bottom:-18px;height:18px;display:flex;overflow:visible;filter:drop-shadow(0 4px 4px rgba(62,34,23,.18))}
-.awn .flp i{flex:none;width:36px;height:18px;border-radius:0 0 18px 18px;transform-origin:50% 0;will-change:transform}
-.awn .flp i.a{background:#5E3A28}.awn .flp i.b{background:#7A4E36}
-.awn .flp{clip-path:inset(-10px 0 -40px 0)}
+/* ---- Bản 10: thanh dưới như cũ, icon to hơn; mục đang chọn thành ô vàng tròn có viền, nảy lắc khi bấm (giống màn đăng nhập) ---- */
+.nav{padding:9px 4px 6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.nav button{font-size:12px;gap:3px;padding:2px 0}
+.nav .ico{width:42px;height:42px;padding:8px;border-radius:50%;stroke-width:1.9;transition:background .2s,color .2s,box-shadow .2s;position:relative}
+.nav button.on{color:#9A6212;font-weight:700}
+.nav button.on .ico{background:#E9A93A;color:#fff;stroke-width:2.2;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(233,169,58,.45),0 6px 14px rgba(233,169,58,.35)}
+.nav button.tap .ico{animation:navpop .65s ease-in-out both}
+@keyframes navpop{0%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-6px) rotate(-12deg) scale(1.1)}45%{transform:translateY(-6px) rotate(10deg) scale(1.1)}65%{transform:translateY(-3px) rotate(-6deg) scale(1.05)}85%{transform:translateY(-1px) rotate(3deg)}100%{transform:none}}
+.nav .bd{right:calc(50% - 24px);top:0;z-index:1}
 </style>
 </head>
 <body>
@@ -799,7 +795,7 @@ const lgErr=e=>e?`<div class="lerr"><b>${e.t}</b>${e.code?`<small>${e.code} · l
 function loginView(){
   const exp=LSX.g(LS+'_expired');const gi=GROUPS.find(x=>x[0]===LG.g);
   const btn=LG.chk?`<button class="go ready"><span class="spin"></span>Đang kiểm tra…</button>`:`<button class="go ${LG.pin.length===6?'ready':'wait'}" onclick="lgGo()">Đăng nhập</button>`;
-  const h=`<div class="lgB"><div class="awn"><div class="flp"></div></div>${lgHead()}
+  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
   ${exp?`<div class="lerr" style="margin-bottom:10px"><b>Phiên đăng nhập đã hết 30 ngày, vui lòng đăng nhập lại</b><small>DN-05</small></div>`:''}
   <div class="q">Bạn là</div>
   <div class="roles ${LG.g?'has':''}">${GROUPS.map(([g,ic,t,c,bg])=>`<button class="role ${LG.g===g?'on':''}" style="--c:${c};--c-bg:${bg}" onclick="lgPick('${g}')"><span class="ti">${I(ic)}</span>${t}</button>`).join('')}</div>
@@ -837,7 +833,7 @@ function pinView(first){
   const cur=PN.step===1?PN.a:PN.b;
   const lb=PN.step===1?'Tiếp tục':'Lưu mật khẩu mới';
   const btn=PN.chk?`<button class="go ready"><span class="spin"></span>Đang lưu…</button>`:`<button class="go ${cur.length===6?'ready':'wait'}" onclick="pnGo(${first})">${lb}</button>`;
-  const h=`<div class="lgB"><div class="awn"><div class="flp"></div></div>${lgHead()}
+  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
   <div class="note">${first?`Chào <b>${esc(me().name)}</b>, lần đầu đăng nhập (hoặc vừa được cấp lại mật khẩu) nên mình đặt mật khẩu riêng nhé`:'Đổi mật khẩu đăng nhập'}</div>
   <div class="card"><div class="step"><i class="on"></i><i class="${PN.step===2?'on':''}"></i></div>
    <div class="who"><b>${PN.step===1?'Mật khẩu mới':'Nhập lại để xác nhận'}</b>&nbsp;· không dùng 111111, 123456</div>
@@ -1508,27 +1504,6 @@ render();
 if(!DEMO){pull();setInterval(()=>{if(document.visibilityState==='visible')pull()},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('online',()=>flush())}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-/* ---- Mái hiên rung rinh khi gạt tay (màn đăng nhập) ---- */
-const AWN={a:[],v:[],run:false,lx:null};
-function awnFlaps(){const f=document.querySelector('.awn .flp');if(!f)return null;const n=Math.ceil(f.clientWidth/36)+1;
-  if(f.children.length!==n){f.innerHTML=Array.from({length:n},(_,i)=>`<i class="${i%2?'b':'a'}"></i>`).join('')}
-  while(AWN.a.length<n){AWN.a.push(0);AWN.v.push(0)}return f.children}
-function awnLoop(){const fl=awnFlaps();if(!fl){AWN.run=false;return}let moving=false;
-  for(let i=0;i<fl.length;i++){const l=i>0?AWN.a[i-1]:AWN.a[i],r=i<fl.length-1?AWN.a[i+1]:AWN.a[i];
-    AWN.v[i]+=-0.06*AWN.a[i]+0.012*(l+r-2*AWN.a[i]);AWN.v[i]*=0.93;AWN.a[i]=Math.max(-38,Math.min(38,AWN.a[i]+AWN.v[i]));
-    if(Math.abs(AWN.a[i])>.15||Math.abs(AWN.v[i])>.15)moving=true;fl[i].style.transform=`rotate(${AWN.a[i].toFixed(2)}deg)`}
-  if(moving)requestAnimationFrame(awnLoop);else AWN.run=false}
-function awnPush(x,dx){const fl=awnFlaps();if(!fl)return;const r=fl[0].parentNode.getBoundingClientRect();
-  for(let i=0;i<fl.length;i++){const cx=r.left+i*36+18;const d=Math.abs(cx-x);if(d<110)AWN.v[i]+=dx*0.22*(1-d/110)}
-  if(!AWN.run){AWN.run=true;requestAnimationFrame(awnLoop)}}
-function awnMove(x){if(!document.querySelector('.awn'))return;if(AWN.lx!=null){const dx=Math.max(-40,Math.min(40,x-AWN.lx));if(dx)awnPush(x,dx)}AWN.lx=x}
-addEventListener('touchmove',e=>{const t=e.touches[0];if(t)awnMove(t.clientX)},{passive:true});
-addEventListener('touchstart',e=>{const t=e.touches[0];if(t){AWN.lx=t.clientX;if(document.querySelector('.awn'))awnPush(t.clientX,(Math.random()<.5?-1:1)*6)}},{passive:true});
-addEventListener('touchend',()=>{AWN.lx=null},{passive:true});
-addEventListener('mousemove',e=>{if(e.buttons)awnMove(e.clientX);else AWN.lx=null});
-addEventListener('mousedown',e=>{AWN.lx=e.clientX;if(document.querySelector('.awn'))awnPush(e.clientX,(Math.random()<.5?-1:1)*6)});
-/* mở màn đăng nhập: mái hiên đung đưa nhẹ một lần để gợi ý */
-setTimeout(function hint(){if(document.querySelector('.awn .flp')){const w=innerWidth;for(let k=0;k<6;k++)setTimeout(()=>awnPush(w*(k/5),8),k*70)}},600);
 
 </script>
 </body>
