@@ -451,15 +451,10 @@ img.photo{display:block;width:100%;max-height:320px;object-fit:contain;border-ra
 .mgrp[open] summary .chev{transform:rotate(90deg)}
 .mgrp .list{border-top:1px solid var(--line)}
 .chips.seg .chip:nth-last-child(5),.chips.seg .chip:nth-last-child(5)~.chip{font-size:11.5px;padding:0 2px}
-/* ---- Bản 10: thanh dưới như cũ, icon to hơn; mục đang chọn thành ô vàng tròn có viền, nảy lắc khi bấm (giống màn đăng nhập) ---- */
-.nav{padding:9px 4px 6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
-.nav button{font-size:12px;gap:3px;padding:2px 0}
-.nav .ico{width:42px;height:42px;padding:8px;border-radius:50%;stroke-width:1.9;transition:background .2s,color .2s,box-shadow .2s;position:relative}
-.nav button.on{color:#9A6212;font-weight:700}
-.nav button.on .ico{background:#E9A93A;color:#fff;stroke-width:2.2;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(233,169,58,.45),0 6px 14px rgba(233,169,58,.35)}
-.nav button.tap .ico{animation:navpop .65s ease-in-out both}
-@keyframes navpop{0%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-6px) rotate(-12deg) scale(1.1)}45%{transform:translateY(-6px) rotate(10deg) scale(1.1)}65%{transform:translateY(-3px) rotate(-6deg) scale(1.05)}85%{transform:translateY(-1px) rotate(3deg)}100%{transform:none}}
-.nav .bd{right:calc(50% - 24px);top:0;z-index:1}
+/* ---- Bản 11: mái hiên như vải, đung đưa khi chạm/gạt (vạt liền nhau, không hở khe) ---- */
+.awn{background-size:100% calc(100% - 40px),100% calc(100% - 40px);background-repeat:no-repeat}
+.awn::after{display:none}
+.awn svg.flp{position:absolute;left:0;bottom:-18px;width:100%;height:58px;overflow:visible;filter:drop-shadow(0 4px 4px rgba(62,34,23,.18))}
 </style>
 </head>
 <body>
@@ -795,7 +790,7 @@ const lgErr=e=>e?`<div class="lerr"><b>${e.t}</b>${e.code?`<small>${e.code} · l
 function loginView(){
   const exp=LSX.g(LS+'_expired');const gi=GROUPS.find(x=>x[0]===LG.g);
   const btn=LG.chk?`<button class="go ready"><span class="spin"></span>Đang kiểm tra…</button>`:`<button class="go ${LG.pin.length===6?'ready':'wait'}" onclick="lgGo()">Đăng nhập</button>`;
-  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
+  const h=`<div class="lgB"><div class="awn"><svg class="flp"></svg></div>${lgHead()}
   ${exp?`<div class="lerr" style="margin-bottom:10px"><b>Phiên đăng nhập đã hết 30 ngày, vui lòng đăng nhập lại</b><small>DN-05</small></div>`:''}
   <div class="q">Bạn là</div>
   <div class="roles ${LG.g?'has':''}">${GROUPS.map(([g,ic,t,c,bg])=>`<button class="role ${LG.g===g?'on':''}" style="--c:${c};--c-bg:${bg}" onclick="lgPick('${g}')"><span class="ti">${I(ic)}</span>${t}</button>`).join('')}</div>
@@ -833,7 +828,7 @@ function pinView(first){
   const cur=PN.step===1?PN.a:PN.b;
   const lb=PN.step===1?'Tiếp tục':'Lưu mật khẩu mới';
   const btn=PN.chk?`<button class="go ready"><span class="spin"></span>Đang lưu…</button>`:`<button class="go ${cur.length===6?'ready':'wait'}" onclick="pnGo(${first})">${lb}</button>`;
-  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
+  const h=`<div class="lgB"><div class="awn"><svg class="flp"></svg></div>${lgHead()}
   <div class="note">${first?`Chào <b>${esc(me().name)}</b>, lần đầu đăng nhập (hoặc vừa được cấp lại mật khẩu) nên mình đặt mật khẩu riêng nhé`:'Đổi mật khẩu đăng nhập'}</div>
   <div class="card"><div class="step"><i class="on"></i><i class="${PN.step===2?'on':''}"></i></div>
    <div class="who"><b>${PN.step===1?'Mật khẩu mới':'Nhập lại để xác nhận'}</b>&nbsp;· không dùng 111111, 123456</div>
@@ -1504,6 +1499,29 @@ render();
 if(!DEMO){pull();setInterval(()=>{if(document.visibilityState==='visible')pull()},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('online',()=>flush())}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+
+/* ---- Mái hiên như tấm vải: mỗi vạt là một dải liền, chân vạt lệch theo lò xo khi chạm/gạt ---- */
+const AWN={d:[],v:[],run:false,lx:null,w:0};
+function awnDraw(){const g=document.querySelector('.awn svg.flp');if(!g)return false;const w=g.clientWidth||innerWidth;const n=Math.ceil(w/36)+1;
+  if(AWN.d.length!==n+1){AWN.d=Array(n+1).fill(0);AWN.v=Array(n+1).fill(0)}
+  const L=40,q=(L*.55).toFixed(1);let p='';for(let i=0;i<n;i++){const x=i*36,a=AWN.d[i],b=AWN.d[i+1];const lift=Math.min(5,(Math.abs(a)+Math.abs(b))*.15);const y=(L-lift).toFixed(1);const c=i%2?'#7A4E36':'#5E3A28';
+    p+=`<path fill="${c}" stroke="${c}" stroke-width=".8" d="M${x} 0L${x+36} 0Q${x+36} ${q} ${(x+36+b).toFixed(1)} ${y}C${(x+36+b*1.2).toFixed(1)} ${(+y+24).toFixed(1)} ${(x+a*1.2).toFixed(1)} ${(+y+24).toFixed(1)} ${(x+a).toFixed(1)} ${y}Q${x} ${q} ${x} 0Z"/>`}
+  g.setAttribute('viewBox',`0 0 ${w} 58`);g.setAttribute('preserveAspectRatio','none');g.innerHTML=p;return true}
+function awnLoop(){if(!awnDraw()){AWN.run=false;return}const d=AWN.d,v=AWN.v,n=d.length;let m=false;
+  for(let i=0;i<n;i++){const l=i?d[i-1]:d[i],r=i<n-1?d[i+1]:d[i];v[i]+=-0.05*d[i]+0.08*(l+r-2*d[i]);v[i]*=0.92;d[i]=Math.max(-14,Math.min(14,d[i]+v[i]));if(Math.abs(d[i])>.05||Math.abs(v[i])>.05)m=true}
+  if(m)requestAnimationFrame(awnLoop);else{d.fill(0);v.fill(0);awnDraw();AWN.run=false}}
+function awnPush(x,dx){const g=document.querySelector('.awn svg.flp');if(!g)return;awnDraw();const r=g.getBoundingClientRect();
+  for(let i=0;i<AWN.v.length;i++){const k=Math.abs(r.left+i*36-x);if(k<120)AWN.v[i]+=dx*0.09*(1-k/120)}
+  if(!AWN.run){AWN.run=true;requestAnimationFrame(awnLoop)}}
+function awnMove(x){if(!document.querySelector('.awn'))return;if(AWN.lx!=null){const dx=Math.max(-30,Math.min(30,x-AWN.lx));if(dx)awnPush(x,dx)}AWN.lx=x}
+addEventListener('touchstart',e=>{const t=e.touches[0];if(t){AWN.lx=t.clientX;if(document.querySelector('.awn'))awnPush(t.clientX,(Math.random()<.5?-1:1)*14)}},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(t)awnMove(t.clientX)},{passive:true});
+addEventListener('touchend',()=>{AWN.lx=null},{passive:true});
+addEventListener('mousedown',e=>{AWN.lx=e.clientX;if(document.querySelector('.awn'))awnPush(e.clientX,(Math.random()<.5?-1:1)*14)});
+addEventListener('mousemove',e=>{if(e.buttons)awnMove(e.clientX);else AWN.lx=null});
+/* vẽ lại khi màn đăng nhập dựng lại */
+new MutationObserver(()=>{const g=document.querySelector('.awn svg.flp');if(g&&!g.firstChild)awnDraw()}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',()=>{if(document.querySelector('.awn svg.flp'))awnDraw()});
 
 </script>
 </body>
