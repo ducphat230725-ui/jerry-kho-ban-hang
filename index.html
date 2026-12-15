@@ -428,6 +428,42 @@ img.photo{display:block;width:100%;max-height:320px;object-fit:contain;border-ra
 .eqi{font-weight:400;color:var(--mut);white-space:nowrap}
 .list>.eqrow{border-top:0;padding:0 14px 8px;margin-top:-6px;text-align:right;font-size:12px;font-weight:600;color:#2A7A4E}
 .tbl.kkt td:nth-child(2){min-width:120px}
+/* ---- Bản 8 ---- */
+.hello2{padding:0 2px}
+.hello2 .g{font-size:13px}
+.hello2 .g b{display:inline;font-size:17px;margin-left:4px}
+.hello2 .dt{flex-direction:row;gap:6px;align-items:baseline;padding:4px 10px;border-radius:11px}
+.hello2 .dt span{font-size:11px}
+.hello2 .dt b{font-size:15px}
+.donebox{background:#DDEEE2;border:1px solid #C3E0CB}
+.donebox summary>.ico:first-child{width:30px;height:30px;padding:6px;border-radius:9px;background:#3E8E62;color:#fff;stroke-width:2.4;flex:none}
+.donebox summary .xs{color:#4F6B58}.donebox .list{background:#fff;border-top-color:#C3E0CB}
+.chips.seg{display:flex;flex-wrap:nowrap;gap:4px;overflow:visible}
+.chips.seg .chip{flex:1 1 0;min-width:0;justify-content:center;padding:0 4px;font-size:12.5px;height:34px}
+.calg.mc0 .calc .h{background:#DDEEE2;color:#2E6B47;border-bottom-color:#8CC6A0}
+.calg.mc1 .calc .h{background:#DFE8F5;color:#2F5A8A;border-bottom-color:#93B2DA}
+.calg.mc2 .calc .h{background:#FCE7C4;color:#6B4A0E;border-bottom-color:#E7B866}
+.calg.mc3 .calc .h{background:#F9E1DD;color:#9B3A2F;border-bottom-color:#E7A79C}
+.mgrp summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.mgrp summary::-webkit-details-marker{display:none}
+.mgrp summary>.ico:first-child{color:#9A6A2A}
+.mgrp summary .xs{color:var(--mut)}
+.mgrp[open] summary .chev{transform:rotate(90deg)}
+.mgrp .list{border-top:1px solid var(--line)}
+.chips.seg .chip:nth-last-child(5),.chips.seg .chip:nth-last-child(5)~.chip{font-size:11.5px;padding:0 2px}
+/* ---- Bản 9: thanh dưới gọn, màu vàng, nghiêng khi bấm; mái hiên rung rinh ---- */
+.nav{background:#FFF8EA;border-top:1px solid #F1E1C2;padding:4px 4px;padding-bottom:max(4px,env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(120,80,20,.06)}
+.nav button{font-size:10.5px;gap:1px;padding:2px 0;color:#9A8466}
+.nav .ico{width:40px;height:26px;padding:3px 10px;border-radius:13px;transition:background .2s}
+.nav button.on{color:#8A5A12;font-weight:700}
+.nav button.on .ico{background:#FBD98A;color:#7A4E0E;stroke-width:2.2}
+.nav button.tap .ico{animation:wig .6s ease-in-out both}
+.nav .bd{right:calc(50% - 24px);top:-2px}
+.awn::after{display:none}
+.awn .flp{position:absolute;left:0;right:0;bottom:-18px;height:18px;display:flex;overflow:visible;filter:drop-shadow(0 4px 4px rgba(62,34,23,.18))}
+.awn .flp i{flex:none;width:36px;height:18px;border-radius:0 0 18px 18px;transform-origin:50% 0;will-change:transform}
+.awn .flp i.a{background:#5E3A28}.awn .flp i.b{background:#7A4E36}
+.awn .flp{clip-path:inset(-10px 0 -40px 0)}
 </style>
 </head>
 <body>
@@ -731,9 +767,10 @@ function hdr(title){
   if(title)return `<div class="top"><button class="back" onclick="back()">${I('left')}</button><div class="ttl grow">${title}</div><button class="sync" onclick="pull(true)">${I('refresh')}${t}</button></div>${syncBar()}`;
   return `<div class="top home"><div class="lg">${LOGO}</div><div class="nm"><b><span class="fl">JERRY KHO BÁN HÀNG</span><span class="sh">JERRY KHO BH</span></b><span>Bao bì & Vật tư</span></div><div class="who"><b>${esc(u.name)}</b><span>${u.role==='BH'?'Bán hàng '+KHO[u.kho]:ROLE_LB[u.role]}</span><button class="sync" onclick="pull(true)">${I('refresh')}Cập nhật ${t}</button></div><button class="acc" onclick="moreSheet()" aria-label="Tài khoản, đăng xuất">${I('out')}</button></div>${syncBar()}`;
 }
+let NAVTAP='';
 function nav(){
   const r=role();const v=VIEW.v;
-  const B=(k,ic,t,bd)=>`<button class="${v===k?'on':''}" onclick="home();go('${k}')">${I(ic)}<span>${t}</span>${bd?`<span class="bd">${bd}</span>`:''}</button>`;
+  const B=(k,ic,t,bd)=>`<button class="${v===k?'on':''}${v===k&&NAVTAP===k?' tap':''}" onclick="NAVTAP='${k}';home();go('${k}');setTimeout(()=>NAVTAP='',800)">${I(ic)}<span>${t}</span>${bd?`<span class="bd">${bd}</span>`:''}</button>`;
   if(r==='BH')return `<div class="nav">${B('home','home','Trang chủ')}${B('kiemke','check','Kiểm kê')}${B('nhan','truck','Nhận hàng',cntRecv()||'')}${B('ton','box','Tồn kho')}</div>`;
   if(r==='KT')return `<div class="nav">${B('home','home','Trang chủ')}${B('ton','box','Tồn kho')}${B('don','cart','Đơn mua',S.orders.filter(o=>o.st==='da_nhan').length||'')}${B('congno','wallet','Công nợ')}${B('baocao','chart','Báo cáo')}</div>`;
   return `<div class="nav">${B('home','home','Trang chủ')}${B('don','cart','Đơn mua',S.orders.filter(o=>o.st==='cho_duyet').length||'')}${B('ton','box','Tồn kho')}${B('baocao','chart','Báo cáo')}</div>`;
@@ -762,7 +799,7 @@ const lgErr=e=>e?`<div class="lerr"><b>${e.t}</b>${e.code?`<small>${e.code} · l
 function loginView(){
   const exp=LSX.g(LS+'_expired');const gi=GROUPS.find(x=>x[0]===LG.g);
   const btn=LG.chk?`<button class="go ready"><span class="spin"></span>Đang kiểm tra…</button>`:`<button class="go ${LG.pin.length===6?'ready':'wait'}" onclick="lgGo()">Đăng nhập</button>`;
-  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
+  const h=`<div class="lgB"><div class="awn"><div class="flp"></div></div>${lgHead()}
   ${exp?`<div class="lerr" style="margin-bottom:10px"><b>Phiên đăng nhập đã hết 30 ngày, vui lòng đăng nhập lại</b><small>DN-05</small></div>`:''}
   <div class="q">Bạn là</div>
   <div class="roles ${LG.g?'has':''}">${GROUPS.map(([g,ic,t,c,bg])=>`<button class="role ${LG.g===g?'on':''}" style="--c:${c};--c-bg:${bg}" onclick="lgPick('${g}')"><span class="ti">${I(ic)}</span>${t}</button>`).join('')}</div>
@@ -800,7 +837,7 @@ function pinView(first){
   const cur=PN.step===1?PN.a:PN.b;
   const lb=PN.step===1?'Tiếp tục':'Lưu mật khẩu mới';
   const btn=PN.chk?`<button class="go ready"><span class="spin"></span>Đang lưu…</button>`:`<button class="go ${cur.length===6?'ready':'wait'}" onclick="pnGo(${first})">${lb}</button>`;
-  const h=`<div class="lgB"><div class="awn"></div>${lgHead()}
+  const h=`<div class="lgB"><div class="awn"><div class="flp"></div></div>${lgHead()}
   <div class="note">${first?`Chào <b>${esc(me().name)}</b>, lần đầu đăng nhập (hoặc vừa được cấp lại mật khẩu) nên mình đặt mật khẩu riêng nhé`:'Đổi mật khẩu đăng nhập'}</div>
   <div class="card"><div class="step"><i class="on"></i><i class="${PN.step===2?'on':''}"></i></div>
    <div class="who"><b>${PN.step===1?'Mật khẩu mới':'Nhập lại để xác nhận'}</b>&nbsp;· không dùng 111111, 123456</div>
@@ -1029,7 +1066,7 @@ V.nhan=()=>{
   h+=`<div class="sec">Đơn mua đang chờ giao (${os.length})</div><div class="card list">${os.length?os.map((o,i)=>{const late=o.eta&&o.eta<TODAY;return `<button class="li" onclick="go('nhanDon','${o.id}')"><span class="stt">${i+1}</span><div class="grow"><div class="t">${esc(sup(o.sup).name)}</div><div class="s">${esc(o.code)} · ${o.lines.length} mặt hàng · duyệt ${dd(o.apAt)}</div><div class="eta">Dự kiến giao: <b>${o.eta?ddw(o.eta):'chưa có'}</b>${late?` <span class="pill p-bad">trễ ${diffD(o.eta,TODAY)} ngày</span>`:o.eta===TODAY?' <span class="pill p-warn">hôm nay</span>':''}</div></div>${I('chev','chev')}</button>`}).join(''):'<div class="empty">Không có đơn nào đang chờ giao</div>'}</div>`;
   h+=`<div class="sec">Phiếu xuất / điều chuyển đến ${KHO[k]}</div><div class="card list">${ts.length?ts.map(t=>`<button class="li" onclick="go('phieuCT','${t.id}')"><div class="grow"><div class="t">${esc(t.code)} · ${t.type==='DC'?'Điều chuyển':'Xuất kho tổng'} từ ${KHO_NAME[t.from]}</div><div class="s">${t.lines.map(l=>esc(item(l.it).name)+' <b>'+fq(l.q)+' '+U(item(l.it))+'</b>'+eqi(item(l.it),l.q)).join(', ')}</div><div class="s">Người xuất ${esc(t.by)} · ${dd(t.at)}${t.photo?' · có ảnh':''}</div></div><span class="pill p-warn">Kiểm & nhận</span>${I('chev','chev')}</button>`).join(''):'<div class="empty">Không có phiếu chờ nhận</div>'}</div>`;
   h+=`<button class="ndcard" onclick="go('ngoaidon')"><span class="ic3">${I('plus')}</span><div class="grow"><b>Nhập ngoài đơn</b><div class="xs">Hàng mua gấp, không có đơn đặt trước</div></div>${I('chev','chev')}</button>`;
-  h+=`<button class="btn full" onclick="go('lichsu','nhan')">${I('list')}Lịch sử nhận hàng (3 tháng)</button>`;
+  h+=`<button class="btn full" onclick="go('lichsu','nhan')">${I('list')}Lịch sử nhận hàng (2 tháng)</button>`;
   return h+'</div>';
 };
 let PHOTO='';let NX={id:'',rq:{},extra:[]};
@@ -1083,12 +1120,13 @@ function reqResult(r){const res={};const add_=(it,q,how)=>{(res[it]=res[it]||[])
     if(r.st==='moi'&&!none)st=[st[0]+' · đang xử lý',st[1]]}
   return{res,got,st}}
 V.dexuat=()=>{
-  const u=me();const bh=u.role==='BH';const from=add(TODAY,-92);
+  const u=me();const bh=u.role==='BH';const from=FROM2();
   let rs=S.reqs.filter(r=>r.type!=='mokk'&&(!bh||r.kho===u.kho)&&r.d>=from).sort((a,b)=>((b.d+(b.at||0))+b.code).localeCompare((a.d+(a.at||0))+a.code));
   const F=[['','Tất cả'],['moi','Chờ kế toán'],['xl','Đã có kết quả']];const fl=(r,f)=>!f||(f==='moi'?r.st==='moi':r.st!=='moi');
   let h=hdr(bh?'Đề xuất đã gửi':'Đề xuất từ chi nhánh')+`<div class="wrap">${bh?`<button class="btn pri full" onclick="DX=null;go('dxTao')">${I('plus')}Tạo đề xuất mới</button>`:''}<div class="chips wr">${F.map(([k,t])=>`<button class="chip ${DXF===k?'on':''}" onclick="DXF='${k}';render()">${t}<i>${rs.filter(r=>fl(r,k)).length}</i></button>`).join('')}</div>`;
   rs=rs.filter(r=>fl(r,DXF));
-  h+=`<div class="card list">${rs.map(r=>{const x=reqResult(r);return `<button class="li" onclick="go('dxCT','${r.id}')">${dlx(r.d)}<div class="grow"><div class="t">${esc(r.code)}${bh?'':' · '+KHO_NAME[r.kho]}</div><div class="s">${r.lines.length} món · ${esc(r.by)}${r.countId?' · sau kiểm kê':''}</div><div style="margin-top:4px"><span class="pill ${x.st[1]}">${x.st[0]}</span></div></div>${I('chev','chev')}</button>`}).join('')||'<div class="empty">Chưa có đề xuất</div>'}</div><div class="xs mut" style="padding:0 2px">Hiển thị 3 tháng gần nhất. Bấm vào từng đề xuất để xem kế toán xử lý ra sao.</div>`;
+  const dxr=r=>{const x=reqResult(r);return `<button class="li" onclick="go('dxCT','${r.id}')">${dlx(r.d)}<div class="grow"><div class="t">${esc(r.code)}${bh?'':' · '+KHO_NAME[r.kho]}</div><div class="s">${r.lines.length} món · ${esc(r.by)}${r.countId?' · sau kiểm kê':''}</div><div style="margin-top:4px"><span class="pill ${x.st[1]}">${x.st[0]}</span></div></div>${I('chev','chev')}</button>`};
+  h+=mgrp(rs,r=>r.d,dxr,'Chưa có đề xuất trong tháng này','đề xuất')+`<div class="xs mut" style="padding:0 2px">Hiển thị 2 tháng gần nhất, tháng trước gom lại bấm để mở. Bấm vào từng đề xuất để xem kế toán xử lý ra sao.</div>`;
   return h+'</div>';
 };
 V.dxCT=id=>{
@@ -1165,7 +1203,7 @@ function dnSubmit(){const u=me();const by={};Object.entries(DN.sel).forEach(([ke
 /* ---------- ĐƠN MUA ---------- */
 let DF='';
 V.don=a=>{
-  if(a)DF=a;const r=role();const u=me();const bh=r==='BH';const from=add(TODAY,-92);const dt=o=>o.recvAt||o.at;
+  if(a)DF=a;const r=role();const u=me();const bh=r==='BH';const from=FROM2();const dt=o=>o.recvAt||o.at;
   let os=[...S.orders].filter(o=>!bh||(o.kho===u.kho&&dt(o)>=from)).sort((x,y)=>(dt(y)+y.code).localeCompare(dt(x)+x.code));
   const F=bh?[['','Tất cả'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['nhan','Đã nhận'],['off','Ngoài đơn']]:[['','Tất cả'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['da_nhan','Chờ điền giá'],['unpaid','Chưa thanh toán'],['off','Ngoài đơn'],['hoan_tat','Đã xong']];
   if(!F.some(f=>f[0]===DF))DF='';
@@ -1176,8 +1214,9 @@ V.don=a=>{
   if(bh){const nw=S.reqs.filter(x=>x.kho===u.kho&&x.type!=='mokk'&&x.st==='moi').length;h+=`<button class="ndcard" onclick="go('dexuat')"><span class="ic3">${I('send')}</span><div class="grow"><b>Đề xuất đã gửi${nw?' · '+nw+' đang chờ kế toán':''}</b><div class="xs">Đề xuất của chi nhánh và kết quả kế toán xử lý</div></div>${I('chev','chev')}</button>`}
   os=os.filter(o=>flt(o,DF)).slice(0,120);
   const dl=d=>`<div class="dl"><b>${dd(d)}</b><span>${DOW[dow(d)].replace('Chủ nhật','CN')}</span></div>`;
-  h+=`<div class="card list">${os.map(o=>{const s=ST[o.st]||['',''];const t=orderTotal(o,!!o.recvAt);const st=bh&&o.recvAt&&!o.offPlan?['Đã nhận','p-ok']:s;return `<button class="li" onclick="go('donCT','${o.id}')">${dl(dt(o))}<div class="grow"><div class="t">${o.sup?esc(sup(o.sup).name):esc(o.supName)}</div><div class="s">${esc(o.code)} · ${KHO_NAME[o.kho]} · ${o.recvAt?'nhận':'tạo'} ${dd(dt(o))} · ${o.lines.length} món${!o.recvAt&&o.eta?' · dự kiến <b>'+dd(o.eta)+'</b>':''}</div><div class="row" style="gap:4px;margin-top:4px;flex-wrap:wrap"><span class="pill ${o.offPlan?'p-bad':st[1]}">${o.offPlan?'Ngoài đơn':st[0]}</span>${o.recvAt&&!bh?`<span class="pill ${o.paid?'p-ok':isDue(o)?'p-bad':'p-neu'}">${o.paid?'Đã thanh toán':isDue(o)?'Quá hạn TT':'Chưa thanh toán'}</span>`:''}</div></div>${!bh?`<b class="num">${fmk(t)}</b>`:''}${I('chev','chev')}</button>`}).join('')||'<div class="empty">Không có đơn</div>'}</div>`;
-  if(bh)h+=`<div class="xs mut" style="padding:0 2px">Đơn mua do kế toán tạo (từ đề xuất của chi nhánh) và đơn nhập ngoài đơn. <b>Chờ duyệt</b> là đơn kế toán đã lập, đang chờ lãnh đạo duyệt. Hiển thị 3 tháng gần nhất (từ ${ddy(from)}).</div>`;
+  const orow=o=>{const s=ST[o.st]||['',''];const t=orderTotal(o,!!o.recvAt);const st=bh&&o.recvAt&&!o.offPlan?['Đã nhận','p-ok']:s;return `<button class="li" onclick="go('donCT','${o.id}')">${dl(dt(o))}<div class="grow"><div class="t">${o.sup?esc(sup(o.sup).name):esc(o.supName)}</div><div class="s">${esc(o.code)} · ${KHO_NAME[o.kho]} · ${o.recvAt?'nhận':'tạo'} ${dd(dt(o))} · ${o.lines.length} món${!o.recvAt&&o.eta?' · dự kiến <b>'+dd(o.eta)+'</b>':''}</div><div class="row" style="gap:4px;margin-top:4px;flex-wrap:wrap"><span class="pill ${o.offPlan?'p-bad':st[1]}">${o.offPlan?'Ngoài đơn':st[0]}</span>${o.recvAt&&!bh?`<span class="pill ${o.paid?'p-ok':isDue(o)?'p-bad':'p-neu'}">${o.paid?'Đã thanh toán':isDue(o)?'Quá hạn TT':'Chưa thanh toán'}</span>`:''}</div></div>${!bh?`<b class="num">${fmk(t)}</b>`:''}${I('chev','chev')}</button>`};
+  h+=mgrp(os,dt,orow,'Không có đơn trong tháng này','đơn',!!dq);
+  if(bh)h+=`<div class="xs mut" style="padding:0 2px">Đơn mua do kế toán tạo (từ đề xuất của chi nhánh) và đơn nhập ngoài đơn. <b>Chờ duyệt</b> là đơn kế toán đã lập, đang chờ lãnh đạo duyệt. Hiển thị 2 tháng gần nhất (từ ${ddy(from)}), tháng trước gom lại bấm để mở.</div>`;
   return h+'</div>';
 };
 V.donCT=id=>{
@@ -1242,7 +1281,7 @@ V.phieu=a=>{
   h+=`</div><div class="sec">Mặt hàng</div><div class="card list">${PX.lines.map((l,i)=>`<div class="itm"><select class="inp grow" onchange="PX.lines[${i}].it=this.value;rerender()"><option value="">Chọn mặt hàng</option>${ACT().map(it=>`<option value="${esc(it.id)}" ${l.it===it.id?'selected':''}>${esc(it.name)} · còn ${fq(stock(fk,it.id))} ${U(it)}</option>`).join('')}</select><input class="inp" style="width:72px;text-align:right" inputmode="decimal" placeholder="SL" value="${esc(l.q)}" onchange="PX.lines[${i}].q=this.value;rerender()"><span class="un">${l.it?esc(item(l.it).unit):''}</span></div>${l.it&&item(l.it).alt&&num(l.q)?`<div class="eqrow">${estQ(item(l.it),num(l.q))}</div>`:''}`).join('')}<button class="li" style="color:var(--info)" onclick="PX.lines.push({it:'',q:''});rerender()">${I('plus')} Thêm dòng</button></div>`;
   h+=`<button class="btn full" style="${PX.photo?'color:var(--ok)':''}" onclick="pickImage(d=>{PX.photo=d;rerender()},1000)">${I(PX.photo?'tick':'cam')}${PX.photo?'Đã đính kèm ảnh (bấm để đổi)':(PX.type==='HUY'?'Chụp ảnh hàng huỷ':'Chụp ảnh hàng / phiếu')}</button>`;
   h+=`<div class="note" style="padding:0 2px">${PX.type==='HUY'?(r==='BH'?'Phiếu huỷ cần <b>kế toán duyệt</b> rồi mới trừ khỏi kho. Hàng huỷ tính vào hao hụt, không lẫn với hàng đã dùng.':'Hàng huỷ được tính vào chi phí riêng (hao hụt), không lẫn với hàng đã dùng.'):'Kho nhận phải mở phiếu, đếm lại và bấm “Xác nhận đã nhận” thì số mới chuyển sang. Nhận thiếu thì sửa số, không nhận thì từ chối cả phiếu.'}</div>`;
-  if(PX.type!=='XUAT')h+=`<button class="btn full" onclick="go('lichsu','${PX.type==='DC'?'dc':'huy'}')">${I('list')}Xem phiếu ${PX.type==='DC'?'điều chuyển':'xuất huỷ'} đã tạo (3 tháng)</button>`;
+  if(PX.type!=='XUAT')h+=`<button class="btn full" onclick="go('lichsu','${PX.type==='DC'?'dc':'huy'}')">${I('list')}Xem phiếu ${PX.type==='DC'?'điều chuyển':'xuất huỷ'} đã tạo (2 tháng)</button>`;
   h+=`<div style="height:60px"></div><div class="sticky"><button class="btn pri full" onclick="savePX()">Tạo phiếu</button></div>`;
   return h+'</div>';
 };
@@ -1256,32 +1295,39 @@ function savePX(){const u=me();const fk=PX.type==='XUAT'?'TONG':PX.from;const li
   const rcv=PX.rcv||(S.users.find(x=>x.role==='BH'&&x.kho===PX.to&&!x.off)||{}).name||'';
   const t={id:uid(),code,type:PX.type,from:fk,to:PX.to,lines,by:u.name,at:TODAY,rcv,st:'cho_nhan'};if(ph)t.photo=ph;put('t',t);const to=PX.to;PX={type:'',lines:[{it:'',q:''}]};back();commit(`Đã tạo ${code}, chờ ${KHO[to]} xác nhận`)}
 
-/* ---------- LỊCH SỬ (3 tháng): kiểm kê dạng ô lịch, nhận hàng, điều chuyển, xuất huỷ ---------- */
+/* ---------- LỊCH SỬ (2 tháng): kiểm kê dạng ô lịch, nhận hàng, điều chuyển, xuất huỷ ---------- */
 let LSF='kk',LSQ='';
 const dlx=d=>`<div class="dl"><b>${dd(d)}</b><span>${DOW[dow(d)].replace('Chủ nhật','CN')}</span></div>`;
+const FROM2=()=>{let y=+TODAY.slice(0,4),m=+TODAY.slice(5,7)-1;if(m<1){m=12;y--}return `${y}-${String(m).padStart(2,'0')}-01`};
+/* gom theo tháng: tháng này hiện sẵn, tháng trước gom thành ô bấm mở */
+function mgrp(arr,df,rf,empty,unit,open){const cur=TODAY.slice(0,7);const g={};arr.forEach(x=>{const m=String(df(x)).slice(0,7);(g[m]=g[m]||[]).push(x)});
+  const ml=m=>`Tháng ${+m.slice(5,7)}/${m.slice(0,4)}`;let h=`<div class="calm">${ml(cur)}${g[cur]?' · '+g[cur].length+' '+unit:''}</div><div class="card list">${(g[cur]||[]).map(rf).join('')||`<div class="empty">${empty}</div>`}</div>`;
+  Object.keys(g).filter(m=>m<cur).sort().reverse().forEach(m=>{h+=`<details class="card mgrp"${open?' open':''}><summary>${I('cal')}<div class="grow"><b>${ml(m)}</b><div class="xs">${g[m].length} ${unit}</div></div>${I('chev','chev')}</summary><div class="list">${g[m].map(rf).join('')}</div></details>`});
+  return h}
 function transRow(t){const ty=t.type;const stt=ty==='HUY'?({cho_duyet:['Chờ kế toán duyệt','p-warn'],khong_duyet:['Không duyệt','p-bad']}[t.st]||['Đã huỷ','p-neu']):({cho_nhan:['Chờ nhận','p-warn'],tu_choi:['Bị từ chối','p-bad']}[t.st]||[(t.lines.some(l=>l.rq!=null&&l.rq!==l.q)?'Nhận lệch số':'Đã nhận đủ'),t.lines.some(l=>l.rq!=null&&l.rq!==l.q)?'p-honey':'p-ok']);
   return `<button class="li" onclick="go('phieuCT','${t.id}')">${dlx(t.at)}<div class="grow"><div class="t">${esc(t.code)} · ${ty==='HUY'?KHO_NAME[t.from]:KHO_NAME[t.from]+' → '+KHO_NAME[t.to]}</div><div class="s">${t.lines.length} món · ${esc(t.by)}${t.rcvBy?' · '+esc(t.rcvBy)+' nhận':''}${t.photo?' · có ảnh':''}</div><div style="margin-top:4px"><span class="pill ${stt[1]}">${stt[0]}</span></div></div>${I('chev','chev')}</button>`}
 V.lichsu=a=>{
-  if(a)LSF=a;const u=me();const bh=u.role==='BH';const from=add(TODAY,-92);const mine=k=>!bh||k===u.kho;
-  const F=[['kk','Kiểm kê'],['nhan','Nhận hàng'],['dc','Điều chuyển'],['huy','Xuất huỷ']].concat(bh?[]:[['xuat','Xuất kho tổng']]);
-  let h=hdr('Lịch sử')+`<div class="wrap"><div class="chips wr">${F.map(([k,t])=>`<button class="chip ${LSF===k?'on':''}" onclick="LSF='${k}';render()">${t}</button>`).join('')}</div>`;
+  if(a)LSF=a;const u=me();const bh=u.role==='BH';const from=FROM2();const mine=k=>!bh||k===u.kho;
+  const F=[['kk','Kiểm kê'],['nhan','Nhận hàng'],['dc','Điều chuyển'],['huy','Xuất huỷ']].concat(bh?[]:[['xuat','Xuất tổng']]);
+  let h=hdr('Lịch sử')+`<div class="wrap"><div class="chips seg">${F.map(([k,t])=>`<button class="chip ${LSF===k?'on':''}" onclick="LSF='${k}';render()">${t}</button>`).join('')}</div>`;
   let body='';
   if(LSF==='kk'){const g={};S.counts.filter(c=>mine(c.kho)&&c.d>=from).forEach(c=>{(g[c.d+'|'+c.kho]=g[c.d+'|'+c.kho]||[]).push(c)});
     const keys=Object.keys(g).sort().reverse();let mo='';
     body=keys.length?keys.map(key=>{const[d,k]=key.split('|');const cs=g[key].sort((a,b)=>(a.at||0)-(b.at||0));const th=cs.reduce((s,c)=>s+c.lines.filter(l=>l.used<0).length,0);
-      let pre='';const m=d.slice(0,7);if(m!==mo){pre=(mo?'</div>':'')+`<div class="calm">Tháng ${+d.slice(5,7)}/${d.slice(0,4)}</div><div class="calg">`;mo=m}
+      let pre='';const m=d.slice(0,7);if(m!==mo){pre=(mo?'</div>':'')+`<div class="calm">Tháng ${+d.slice(5,7)}/${d.slice(0,4)}</div><div class="calg mc${(+d.slice(5,7)+1)%4}">`;mo=m}
       return pre+`<button class="calc ${k==='TC'?'tc':''}" onclick="go('kkCT','${k}|${d}')"><div class="h"><span>${DOW[dow(d)].replace('Chủ nhật','CN')}</span><i>${dd(d)}</i></div><div class="b"><span class="k">${KHO_NAME[k]}</span>${cs.map(c=>`<span class="p">${esc(c.by)} · ${c.lines.length} món</span>`).join('')}${th?`<span class="thr">${th} dòng thừa</span>`:''}</div></button>`}).join('')+'</div>':'';
-    h+=body||'<div class="card empty">Chưa có lần kiểm nào trong 3 tháng</div>';}
+    h+=body||'<div class="card empty">Chưa có lần kiểm nào trong 2 tháng</div>';}
   else{
     if(LSF==='nhan'){h+=`<div class="search"><span>${I('search')}</span><input class="inp" placeholder="Tìm theo nhà cung cấp hoặc mã đơn" value="${esc(LSQ)}" oninput="LSQ=this.value;clearTimeout(window._lq);window._lq=setTimeout(()=>{rerender();const e=document.querySelector('.search input');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},350)"></div>`;
       const q=LSQ.trim().toLowerCase();
-      body=S.orders.filter(o=>o.recvAt&&o.recvAt>=from&&mine(o.kho)).filter(o=>!q||((o.sup?sup(o.sup).name:o.supName||'')+' '+o.code).toLowerCase().includes(q)).sort((a,b)=>(b.recvAt+b.code).localeCompare(a.recvAt+a.code)).map(o=>{const ex=o.lines.some(l=>l.extra);const df=o.lines.some(l=>!l.extra&&l.rq!=null&&l.rq!==l.q);
-      return `<button class="li" onclick="go('donCT','${o.id}')">${dlx(o.recvAt)}<div class="grow"><div class="t">${o.sup?esc(sup(o.sup).name):esc(o.supName)}</div><div class="s">${esc(o.code)} · ${KHO_NAME[o.kho]} · ${o.lines.length} món · ${esc(o.recvBy||'')} nhận</div><div class="row" style="gap:4px;margin-top:4px;flex-wrap:wrap">${o.offPlan?'<span class="pill p-bad">Ngoài đơn</span>':df?'<span class="pill p-honey">Nhận lệch số đặt</span>':'<span class="pill p-ok">Đã nhận đủ</span>'}${ex?'<span class="pill p-info">Có hàng giao thêm</span>':''}${o.photo?'<span class="pill p-neu">Có ảnh</span>':''}</div></div>${I('chev','chev')}</button>`}).join('')}
-    else{const ty={dc:'DC',huy:'HUY',xuat:'XUAT'}[LSF];body=S.trans.filter(t=>t.type===ty&&t.at>=from&&(mine(t.from)||mine(t.to))).sort((a,b)=>(b.at+b.code).localeCompare(a.at+a.code)).map(transRow).join('')}
-    h+=`<div class="card list">${body||'<div class="empty">Không có phiếu nào trong 3 tháng gần nhất</div>'}</div>`;
+      const NR=S.orders.filter(o=>o.recvAt&&o.recvAt>=from&&mine(o.kho)).filter(o=>!q||((o.sup?sup(o.sup).name:o.supName||'')+' '+o.code).toLowerCase().includes(q)).sort((a,b)=>(b.recvAt+b.code).localeCompare(a.recvAt+a.code));const nrow=o=>{const ex=o.lines.some(l=>l.extra);const df=o.lines.some(l=>!l.extra&&l.rq!=null&&l.rq!==l.q);
+      return `<button class="li" onclick="go('donCT','${o.id}')">${dlx(o.recvAt)}<div class="grow"><div class="t">${o.sup?esc(sup(o.sup).name):esc(o.supName)}</div><div class="s">${esc(o.code)} · ${KHO_NAME[o.kho]} · ${o.lines.length} món · ${esc(o.recvBy||'')} nhận</div><div class="row" style="gap:4px;margin-top:4px;flex-wrap:wrap">${o.offPlan?'<span class="pill p-bad">Ngoài đơn</span>':df?'<span class="pill p-honey">Nhận lệch số đặt</span>':'<span class="pill p-ok">Đã nhận đủ</span>'}${ex?'<span class="pill p-info">Có hàng giao thêm</span>':''}${o.photo?'<span class="pill p-neu">Có ảnh</span>':''}</div></div>${I('chev','chev')}</button>`};
+      body=mgrp(NR,o=>o.recvAt,nrow,'Chưa nhận đơn nào trong tháng này','đơn',!!q)}
+    else{const ty={dc:'DC',huy:'HUY',xuat:'XUAT'}[LSF];body=mgrp(S.trans.filter(t=>t.type===ty&&t.at>=from&&(mine(t.from)||mine(t.to))).sort((a,b)=>(b.at+b.code).localeCompare(a.at+a.code)),t=>t.at,transRow,'Chưa có phiếu nào trong tháng này','phiếu')}
+    h+=body;
     if(LSF==='nhan')h+=`<div class="xs mut" style="padding:0 2px">Chỉ hiện đơn đã nhận xong, của tất cả người nhận ở kho. Đơn đang chờ giao xem ở mục Nhận hàng.</div>`;
     if(bh&&(LSF==='dc'||LSF==='huy'))h+=`<button class="btn full" onclick="go('phieu','${LSF==='dc'?'DC':'HUY'}')">${I('plus')}Tạo phiếu ${LSF==='dc'?'điều chuyển':'xuất huỷ'}</button>`;}
-  h+=`<div class="xs mut" style="padding:0 2px">Hiển thị 3 tháng gần nhất (từ ${ddy(from)}). Cũ hơn xem trong Google Sheet của kế toán.</div>`;
+  h+=`<div class="xs mut" style="padding:0 2px">Hiển thị 2 tháng gần nhất (từ ${ddy(from)}).${LSF==='kk'?'':' Tháng trước được gom lại, bấm vào để mở.'} Cũ hơn xem trong Google Sheet của kế toán.</div>`;
   return h+'</div>';
 };
 /* Chi tiết phiếu xuất / điều chuyển / huỷ: kho nhận sửa số thực nhận hoặc từ chối; kế toán duyệt huỷ */
@@ -1461,6 +1507,28 @@ async function exportReport(){
 render();
 if(!DEMO){pull();setInterval(()=>{if(document.visibilityState==='visible')pull()},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('online',()=>flush())}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---- Mái hiên rung rinh khi gạt tay (màn đăng nhập) ---- */
+const AWN={a:[],v:[],run:false,lx:null};
+function awnFlaps(){const f=document.querySelector('.awn .flp');if(!f)return null;const n=Math.ceil(f.clientWidth/36)+1;
+  if(f.children.length!==n){f.innerHTML=Array.from({length:n},(_,i)=>`<i class="${i%2?'b':'a'}"></i>`).join('')}
+  while(AWN.a.length<n){AWN.a.push(0);AWN.v.push(0)}return f.children}
+function awnLoop(){const fl=awnFlaps();if(!fl){AWN.run=false;return}let moving=false;
+  for(let i=0;i<fl.length;i++){const l=i>0?AWN.a[i-1]:AWN.a[i],r=i<fl.length-1?AWN.a[i+1]:AWN.a[i];
+    AWN.v[i]+=-0.06*AWN.a[i]+0.012*(l+r-2*AWN.a[i]);AWN.v[i]*=0.93;AWN.a[i]=Math.max(-38,Math.min(38,AWN.a[i]+AWN.v[i]));
+    if(Math.abs(AWN.a[i])>.15||Math.abs(AWN.v[i])>.15)moving=true;fl[i].style.transform=`rotate(${AWN.a[i].toFixed(2)}deg)`}
+  if(moving)requestAnimationFrame(awnLoop);else AWN.run=false}
+function awnPush(x,dx){const fl=awnFlaps();if(!fl)return;const r=fl[0].parentNode.getBoundingClientRect();
+  for(let i=0;i<fl.length;i++){const cx=r.left+i*36+18;const d=Math.abs(cx-x);if(d<110)AWN.v[i]+=dx*0.22*(1-d/110)}
+  if(!AWN.run){AWN.run=true;requestAnimationFrame(awnLoop)}}
+function awnMove(x){if(!document.querySelector('.awn'))return;if(AWN.lx!=null){const dx=Math.max(-40,Math.min(40,x-AWN.lx));if(dx)awnPush(x,dx)}AWN.lx=x}
+addEventListener('touchmove',e=>{const t=e.touches[0];if(t)awnMove(t.clientX)},{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0];if(t){AWN.lx=t.clientX;if(document.querySelector('.awn'))awnPush(t.clientX,(Math.random()<.5?-1:1)*6)}},{passive:true});
+addEventListener('touchend',()=>{AWN.lx=null},{passive:true});
+addEventListener('mousemove',e=>{if(e.buttons)awnMove(e.clientX);else AWN.lx=null});
+addEventListener('mousedown',e=>{AWN.lx=e.clientX;if(document.querySelector('.awn'))awnPush(e.clientX,(Math.random()<.5?-1:1)*6)});
+/* mở màn đăng nhập: mái hiên đung đưa nhẹ một lần để gợi ý */
+setTimeout(function hint(){if(document.querySelector('.awn .flp')){const w=innerWidth;for(let k=0;k<6;k++)setTimeout(()=>awnPush(w*(k/5),8),k*70)}},600);
 
 </script>
 </body>
