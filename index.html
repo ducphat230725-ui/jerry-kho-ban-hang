@@ -455,6 +455,10 @@ img.photo{display:block;width:100%;max-height:320px;object-fit:contain;border-ra
 .awn{background-size:100% calc(100% - 40px),100% calc(100% - 40px);background-repeat:no-repeat}
 .awn::after{display:none}
 .awn svg.flp{position:absolute;left:0;bottom:-18px;width:100%;height:58px;overflow:visible;filter:drop-shadow(0 4px 4px rgba(62,34,23,.18))}
+/* ---- Bản 12: banner kiểm kê trang chủ về tông vàng nhạt như bản đầu ---- */
+.today.honey{background:var(--honeyBg);border-color:#F0DDB8;color:#6B4A0E}
+.today.honey .ic3{background:#E3A33B;color:#fff}
+.today.honey .chev{color:#C9A15A}
 </style>
 </head>
 <body>
@@ -860,7 +864,7 @@ V.home=()=>{
     const k=u.kho;const low=ACT().filter(it=>lvl(it,k,stock(k,it.id))==='bad');
     const DT=doneToday(k);const nd=ACT().filter(i=>DT[i.id]).length;const last=S.counts.filter(c=>c.kho===k).sort((a,b)=>(a.d+(a.at||0))<(b.d+(b.at||0))?-1:1).slice(-1)[0];
     const pendDx=S.reqs.filter(x=>x.kho===k&&x.st==='moi'&&x.type!=='mokk').length;
-    if(kkOpen(k)&&nd<ACT().length)h+=`<button class="today pink" onclick="go('kiemke')"><span class="ic3">${I('cal')}</span><div class="grow" style="text-align:left"><b>${isKK?'Hôm nay đến lịch kiểm kê':mkOpenToday(k)?'Kế toán đã mở kiểm kê hôm nay':'Cần kiểm kê lần đầu'}</b><div class="sm">${KHO_FULL[k]} · ${nd?`đã kiểm ${nd}/${ACT().length} món, còn ${ACT().length-nd} món`:ACT().length+' mặt hàng'}</div></div>${I('chev','chev')}</button>`;
+    if(kkOpen(k)&&nd<ACT().length)h+=`<button class="today honey" onclick="go('kiemke')"><span class="ic3">${I('cal')}</span><div class="grow" style="text-align:left"><b>${isKK?'Hôm nay đến lịch kiểm kê':mkOpenToday(k)?'Kế toán đã mở kiểm kê hôm nay':'Cần kiểm kê lần đầu'}</b><div class="sm">${KHO_FULL[k]} · ${nd?`đã kiểm ${nd}/${ACT().length} món, còn ${ACT().length-nd} món`:ACT().length+' mặt hàng'}</div></div>${I('chev','chev')}</button>`;
     h+=`<div class="statg">
       ${statV('alert','Dưới ngưỡng',low.length+' món','cần đặt thêm',"TF.lv='bad';go('ton')",'or')}
       ${statV('truck','Hàng chờ nhận',cntRecv()+' phiếu','đơn mua + phiếu xuất',"go('nhan')",'gr')}
