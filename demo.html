@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Kho bán hàng">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.JB_API=''</script>
+<script>window.JB_API='';window.JB_DEMOFILE=1</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -533,6 +533,12 @@ img.photo{display:block;width:100%;max-height:320px;object-fit:contain;border-ra
 .tscroll.tall tbody td:first-child,.tscroll.tall thead th:first-child,.tscroll.tall tfoot td:first-child{position:sticky;left:0;background:#fff;z-index:1}
 .tscroll.tall thead th:first-child{z-index:3;background:#F3E7D6}
 .tscroll.tall tfoot td{position:sticky;bottom:0;background:#FBF6EF}
+/* iPhone: ô chọn ngày không tràn ra ngoài khung */
+input[type=date].inp,input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+label.f{min-width:0}
+/* Bản 15c: ghi chú đề nghị mua trong khung trắng, chữ nhỏ, hiện đủ không cắt */
+.xs.dnnote,.dnnote{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:11.5px;line-height:1.45;color:#6F665E}
 </style>
 </head>
 <body>
@@ -878,7 +884,7 @@ function render(){
 /* ---------- đăng nhập & mật khẩu ---------- */
 let LG={g:'',pin:'',err:'',chk:0,shake:0};
 /* Bản dùng thử: mỗi link chỉ hiện đúng bộ phận được mời thử. Không có mã → chỉ bán hàng. */
-const DNH=DEMO?(window.JB_ALL?'all':{'kt-48':'kt','ld-93':'ld'}[new URLSearchParams(location.search).get('nhom')]||'bh'):'';
+const DNH=DEMO?(window.JB_ALL||!window.JB_DEMOFILE?'all':{'kt-48':'kt','ld-93':'ld'}[new URLSearchParams(location.search).get('nhom')]||'bh'):'';
 const GROUPS0=[['BH:DVN','store','Bán hàng<br>ĐVN','#E0892B','#FDEFDC'],['BH:TC','fish','Bán hàng<br>Trại Cá','#1E9AA8','#E0F4F5'],['KT','brief','Kế toán','#3E6FC4','#E7EEFA'],['LD','crown','Lãnh đạo','#8A5CC2','#F1EAFA']];
 const GROUPS=DEMO&&DNH!=='all'?GROUPS0.filter(g=>DNH==='bh'?g[0].startsWith('BH:'):DNH==='kt'?g[0]==='KT':g[0]==='LD'):GROUPS0;
 const inGroup=(u,g)=>g.startsWith('BH:')?u.role==='BH'&&u.kho===g.slice(3):u.role===g;
@@ -1297,8 +1303,8 @@ V.denghi=()=>{
   if(!DN.init){DN={sel:{},sup:{},open:{},init:1};ACT().forEach(it=>CN.forEach(k=>{if(pendOf(it.id,k).length||pendReqOf(it.id,k).length)return;const s=suggest(it,k);if(s>0)DN.sel[it.id+'|'+k]=s}))}
   DN.sup=DN.sup||{};DN.open=DN.open||{};
   const r=role();const keys=Object.keys(DN.sel);const ed=DN.edit?S.orders.find(o=>o.id===DN.edit):null;
-  let h=hdr(ed?'Sửa '+esc(ed.code):'Đề nghị mua')+`<div class="wrap"><div class="xs mut dnnote">${r==='LD'?'Lãnh đạo tạo đề nghị thì <b>tự duyệt luôn</b>, đơn chuyển sang Chờ giao.':'Kế toán tạo đề nghị, gửi <b>lãnh đạo duyệt</b>. Lãnh đạo sửa được số lượng.'} App chia đơn theo nhà cung cấp đã chọn của từng dòng.</div>`;
-  h+=`<button class="btn full" onclick="addCand()">${I('plus')}Thêm mặt hàng khác</button>`;
+  let h=hdr(ed?'Sửa '+esc(ed.code):'Đề nghị mua')+`<div class="wrap"><div class="xs mut dnnote">${r==='LD'?'Lãnh đạo tạo đề nghị thì <b>tự duyệt luôn</b>, đơn chuyển sang Chờ giao.':'Kế toán tạo đề nghị, gửi <b>lãnh đạo duyệt</b>. Lãnh đạo sửa được số lượng.'} App chia đơn theo nhà cung cấp của từng dòng; đơn giá là giá lần mua gần nhất ở nơi đó (chưa VAT).</div>`;
+  h+=`<button class="btn pri full" onclick="addCand()">${I('plus')}Thêm mặt hàng khác</button>`;
   const supSel=(it,key)=>{const L=supsOf(it);const cur=DN.sup[key]||it.sup;if(L.length<2)return esc(sup(it.sup).name);return `<select class="ncsel" onclick="event.stopPropagation()" onchange="DN.sup['${key}']=this.value;rerender()">${L.map(x=>`<option value="${x}" ${x===cur?'selected':''}>${esc(sup(x).name)}${priceAt(it.id,x)?' · '+fmk(priceAt(it.id,x)):''}</option>`).join('')}</select>`};
   h+=`<div class="sec">Gợi ý từ tồn kho</div>`;let hidN=0,hidR=0;const hidO=new Set(),hidQ=new Set();
   CN.forEach(k=>{const rows=[];ACT().forEach(it=>{const key=it.id+'|'+k;const q=stock(k,it.id);const low=lvl(it,k,q)!=='ok';const pd=pendOf(it.id,k);
@@ -1314,7 +1320,6 @@ V.denghi=()=>{
   const tot=Object.entries(by).reduce((s,[sid,ls])=>s+wv(sid,gt(ls)),0);
   h+=`<div class="sec">Tổng hợp theo nhà cung cấp</div>`+Object.entries(by).map(([sid,ls])=>{const sp=sup(sid);const b=gt(ls);const v=sp.vat||0;const alt=ls.some(x=>supsOf(x.it).length>1);
     return `<details class="card mgrp"><summary><div class="grow"><b>${esc(sp.name)}</b><div class="xs">${ls.length} dòng · giao ${sp.lead||0?sp.lead+' ngày':'ngay'} · ${sp.term?'nợ '+sp.term+' ngày':'trả khi giao'}</div></div><div style="text-align:right"><b class="num tred">${fm(wv(sid,b))}</b>${v?`<div class="xs mut">đã gồm VAT ${v}%</div>`:''}</div>${I('chev','chev')}</summary><table class="tbl"><thead><tr><th>Mặt hàng</th><th class="r">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr></thead><tbody>${ls.map(x=>`<tr><td>${esc(x.it.name)}<div class="xs mut">giao ${KHO[x.k]}</div></td><td class="r num">${fq(x.q)} ${U(x.it)}${eqs(x.it,x.q)}</td><td class="r num">${x.p?fmk(x.p):'—'}</td><td class="r num">${fmk(x.q*x.p)}</td></tr>`).join('')}</tbody><tfoot>${v?`<tr><td colspan="3">Tạm tính (chưa VAT)</td><td class="r num">${fm(b)}</td></tr><tr><td colspan="3">VAT ${v}%</td><td class="r num">${fm(wv(sid,b)-b)}</td></tr>`:''}<tr><td colspan="3">Tổng thanh toán</td><td class="r num tred">${fm(wv(sid,b))}</td></tr></tfoot></table>${alt?`<div class="pad" style="padding-top:8px"><button class="btn sm full" onclick="cmpSheet('${sid}')">${I('swap')}So sánh với nhà cung cấp khác</button></div>`:''}</details>`}).join('');
-  h+=`<div class="xs mut" style="padding:0 2px">Đơn giá lấy theo <b>giá lần mua gần nhất</b> ở nhà cung cấp đó (giá chưa VAT). Lần đầu chưa có giá thì lấy giá trong Danh mục NVL.</div>`;
   h+=`<div style="height:60px"></div><div class="sticky"><div class="grow"><div class="xs mut">${Object.keys(by).length} nhà cung cấp · ${keys.length} dòng</div><b class="num tred">${fm(tot)}</b></div><button class="btn pri" ${keys.length?'':'disabled'} onclick="dnSubmit()">${ed?'Lưu thay đổi':r==='LD'?'Duyệt & đặt hàng':'Gửi lãnh đạo duyệt'}</button></div>`;
   return h+'</div>';
 };
@@ -1597,7 +1602,11 @@ V.kkCT=key=>{let kho,d;if(key.includes('|'))[kho,d]=key.split('|');else{const c=
   return h};
 
 /* ---------- DANH MỤC, NCC, CÀI ĐẶT ---------- */
-V.danhmuc=()=>{let h=hdr('Danh mục NVL')+`<div class="wrap">${canEdit()?`<button class="btn pri full" onclick="editItem('')">${I('plus')}Thêm mặt hàng</button>`:'<div class="xs mut">Kế toán viên chỉ xem danh mục.</div>'}<div class="card" style="overflow:hidden">`;
+/* ảnh mặt hàng chụp ở bản chạy thử trên máy này: cho chuyển sang bản thật (lưu lên Google Drive) */
+function demoImgs(){if(DEMO)return [];let d=null;try{d=JSON.parse(localStorage.getItem('jkbb_demo_v4_data')||'null')}catch(e){}if(!d||!d.items)return [];
+  const out=[];d.items.forEach(x=>{if(!x.img||!/^data:image/.test(x.img))return;const it=S.items.find(i=>i.id===x.id)||S.items.find(i=>i.name.trim().toLowerCase()===String(x.name||'').trim().toLowerCase());if(it&&!it.img)out.push([it,x.img])});return out}
+function moveDemoImgs(){const L=demoImgs();L.forEach(([it,img])=>put('i',{...it,img}));commit('Đã chuyển '+L.length+' ảnh, đang lưu lên Google Drive')}
+V.danhmuc=()=>{const dI=canEdit()?demoImgs():[];let h=hdr('Danh mục NVL')+`<div class="wrap">${dI.length?`<div class="today honey" style="align-items:center">${I('cam')}<div class="sm grow">Máy này còn <b>${dI.length} ảnh mặt hàng</b> chụp ở bản chạy thử.</div><button class="btn sm pri" onclick="moveDemoImgs()">Chuyển sang</button></div>`:''}${canEdit()?`<button class="btn pri full" onclick="editItem('')">${I('plus')}Thêm mặt hàng</button>`:'<div class="xs mut">Kế toán viên chỉ xem danh mục.</div>'}<div class="card" style="overflow:hidden">`;
   [...new Set(S.items.map(i=>i.group))].forEach(g=>{h+=`<div class="grp"><span>${esc(g)}</span></div><div class="list">${S.items.filter(i=>i.group===g).map(it=>`<button class="li" onclick="canEdit()?editItem('${it.id}'):go('item','${it.id}')">${thumb(it,44)}<div class="grow"><div class="t">${esc(it.name)}</div><div class="s">${esc(it.id)} · ${esc(it.unit)}${it.alt?' = '+it.alt.f+' '+esc(it.alt.n).toLowerCase():''} · ngưỡng ĐVN ${fq(it.min.DVN||0)} / TC ${fq(it.min.TC||0)} · ${esc(sup(it.sup).name)}</div></div>${I('chev','chev')}</button>`).join('')}</div>`});
   return h+`</div><div class="note" style="padding:0 2px">Sửa được cả trong tab DANH MỤC NVL của Google Sheet, app tự cập nhật trong khoảng 30 giây.</div></div>`};
 let EI=null;
