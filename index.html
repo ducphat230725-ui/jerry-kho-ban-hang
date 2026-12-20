@@ -997,6 +997,7 @@ V.home=()=>{
     if(isKK)CN.forEach(k=>{if(!S.counts.some(c=>c.kho===k&&c.d===TODAY))todo.push(['cal',`${KHO[k]} chưa kiểm kê hôm nay`,'lịch '+kkTxt().toLowerCase(),"go('lichsu','kk')"])});
     const thN=thuaList().length;if(thN&&r==='KT')todo.push(['box',`${thN} lần kiểm có hàng thừa chờ xác nhận`,'xem ở Nhập hàng',"go('nhapkt')"]);
     const tgN=S.trans.filter(t=>t.st==='cho_gui');if(tgN.length)todo.push(['swap',`${tgN.length} lệnh điều chuyển chưa gửi`,tgN.map(t=>t.code+' '+KHO[t.from]+'→'+KHO[t.to]).join(', '),"go('lichsu','dc')"]);
+    if(r!=='BH'&&canEdit()){const nI=demoImgs().length;if(nI)todo.unshift(['cam',`Máy này còn ${nI} ảnh mặt hàng từ bản chạy thử`,'bấm để chuyển sang bản thật (lưu lên Google Drive)',"go('danhmuc')"])}
     const errN=S.errs.filter(e=>!e.done).length;if(errN&&r==='KT')todo.push(['key',`${errN} lỗi đăng nhập chưa xử lý`,'xem mã lỗi và cách sửa',"go('loidn')"]);
     h+=`<div class="sec">Chức năng</div><div class="card tiles">${r==='KT'?`
       ${tile('cart','Đề nghị mua',"DN={sel:{}};go('denghi')")}${tile('file','Đơn mua',"go('don')",S.orders.filter(o=>o.st==='cho_duyet'||o.st==='da_nhan').length)}${tile('send','Đề xuất chi nhánh',"go('dexuat')",newReq.length)}${tile('box','Tồn kho',"go('ton')")}
@@ -1603,8 +1604,9 @@ V.kkCT=key=>{let kho,d;if(key.includes('|'))[kho,d]=key.split('|');else{const c=
 
 /* ---------- DANH MỤC, NCC, CÀI ĐẶT ---------- */
 /* ảnh mặt hàng chụp ở bản chạy thử trên máy này: cho chuyển sang bản thật (lưu lên Google Drive) */
-function demoImgs(){if(DEMO)return [];let d=null;try{d=JSON.parse(localStorage.getItem('jkbb_demo_v4_data')||'null')}catch(e){}if(!d||!d.items)return [];
-  const out=[];d.items.forEach(x=>{if(!x.img||!/^data:image/.test(x.img))return;const it=S.items.find(i=>i.id===x.id)||S.items.find(i=>i.name.trim().toLowerCase()===String(x.name||'').trim().toLowerCase());if(it&&!it.img)out.push([it,x.img])});return out}
+function demoImgs(){if(DEMO)return [];const seen={},out=[];let ks=[];try{ks=Object.keys(localStorage).filter(k=>/^jkbb_demo_v\d+_data$/.test(k)).sort((a,b)=>+b.match(/\d+/)[0]-+a.match(/\d+/)[0])}catch(e){}
+  ks.forEach(k=>{let d=null;try{d=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(!d||!d.items)return;
+    d.items.forEach(x=>{if(!x.img||!/^data:image/.test(x.img))return;const nm=String(x.name||'').trim().toLowerCase();const it=S.items.find(i=>i.id===x.id&&i.name.trim().toLowerCase()===nm)||S.items.find(i=>i.name.trim().toLowerCase()===nm)||S.items.find(i=>i.id===x.id);if(it&&!it.img&&!seen[it.id]){seen[it.id]=1;out.push([it,x.img])}})});return out}
 function moveDemoImgs(){const L=demoImgs();L.forEach(([it,img])=>put('i',{...it,img}));commit('Đã chuyển '+L.length+' ảnh, đang lưu lên Google Drive')}
 V.danhmuc=()=>{const dI=canEdit()?demoImgs():[];let h=hdr('Danh mục NVL')+`<div class="wrap">${dI.length?`<div class="today honey" style="align-items:center">${I('cam')}<div class="sm grow">Máy này còn <b>${dI.length} ảnh mặt hàng</b> chụp ở bản chạy thử.</div><button class="btn sm pri" onclick="moveDemoImgs()">Chuyển sang</button></div>`:''}${canEdit()?`<button class="btn pri full" onclick="editItem('')">${I('plus')}Thêm mặt hàng</button>`:'<div class="xs mut">Kế toán viên chỉ xem danh mục.</div>'}<div class="card" style="overflow:hidden">`;
   [...new Set(S.items.map(i=>i.group))].forEach(g=>{h+=`<div class="grp"><span>${esc(g)}</span></div><div class="list">${S.items.filter(i=>i.group===g).map(it=>`<button class="li" onclick="canEdit()?editItem('${it.id}'):go('item','${it.id}')">${thumb(it,44)}<div class="grow"><div class="t">${esc(it.name)}</div><div class="s">${esc(it.id)} · ${esc(it.unit)}${it.alt?' = '+it.alt.f+' '+esc(it.alt.n).toLowerCase():''} · ngưỡng ĐVN ${fq(it.min.DVN||0)} / TC ${fq(it.min.TC||0)} · ${esc(sup(it.sup).name)}</div></div>${I('chev','chev')}</button>`).join('')}</div>`});
@@ -1788,22 +1790,22 @@ function yearView(y,ms){const D=yearData(y,ms);const{M,rows}=D;if(!M.length)retu
   return h}
 const ctl=(l,t,s)=>`<div class="flag"><span class="dot d-${l}" style="margin-top:6px"></span><div><div>${t}</div><div class="xs mut">${esc(s)}</div></div></div>`;
 /* xuất Excel: một file nhiều sheet (cả năm hoặc tháng, kèm sheet từng tháng và sheet kho) */
-function monthSheet(m){const R=reportFor(m);const rows=[];const g=t=>rows.push({g:1,r:[t]});const r=a=>rows.push({r:a});
+function monthSheet(m){const R=reportFor(m);const rows=[];const g=t=>rows.push({g:1,r:[t]});const r=a=>rows.push({r:a});const h=a=>rows.push({h:1,r:a});
   g('CHỈ SỐ CHÍNH');r(['Chi phí vật tư đã dùng',Math.round(R.uv+R.hv)]);r(['Bình quân mỗi ngày',Math.round(R.perDay)]);r(['Mua vào trong kỳ (chưa VAT)',Math.round(R.pv)]);r(['Tồn cuối kỳ',Math.round(R.cv)]);r(['Công nợ cuối kỳ',Math.round(R.ap)]);r(['Trong đó quá hạn',Math.round(R.apOver)]);r(['Thừa khi kiểm kê',Math.round(R.tv)]);
   g('CHI PHÍ THEO CHI NHÁNH');CN.forEach(k=>r([KHO_FULL[k],Math.round(R.kho[k])]));
-  g('NHẬP – XUẤT – TỒN THEO MẶT HÀNG');r(['Mặt hàng','Nhóm','ĐVT','Tồn đầu SL','Tồn đầu GT','Mua SL','Mua GT','Đã dùng SL','Đã dùng GT','Tồn cuối SL','Tồn cuối GT','Giá BQ']);
+  g('NHẬP – XUẤT – TỒN THEO MẶT HÀNG');h(['Mặt hàng','Nhóm','ĐVT','Tồn đầu SL','Tồn đầu GT','Mua SL','Mua GT','Đã dùng SL','Đã dùng GT','Tồn cuối SL','Tồn cuối GT','Giá BQ']);
   Object.values(R.items).forEach(x=>r([x.it.name,x.it.group,x.it.unit,r2(x.oq),Math.round(x.ov),r2(x.pq+x.tq),Math.round(x.pv+x.tv),r2(x.uq+x.hq),Math.round(x.uv+x.hv),r2(x.cq),Math.round(x.cv),Math.round(x.avg)]));
-  g('MUA THEO NHÀ CUNG CẤP & CÔNG NỢ');r(['Nhà cung cấp','Mua kỳ này (gồm VAT)','Đã trả','Còn nợ','Quá hạn']);Object.values(R.sups).filter(z=>z.buy||z.open).forEach(z=>r([z.s.name,Math.round(z.buy),Math.round(z.paid),Math.round(z.open),Math.round(z.over)]));
+  g('MUA THEO NHÀ CUNG CẤP & CÔNG NỢ');h(['Nhà cung cấp','Mua kỳ này (gồm VAT)','Đã trả','Còn nợ','Quá hạn']);Object.values(R.sups).filter(z=>z.buy||z.open).forEach(z=>r([z.s.name,Math.round(z.buy),Math.round(z.paid),Math.round(z.open),Math.round(z.over)]));
   g('KIỂM SOÁT');r(['Nhập ngoài đơn (lần)',R.off.length]);r(['Đơn giao lệch',R.dev.length]);r(['Dòng đếm thừa',R.thua.length]);CN.forEach(k=>r([`Kiểm kê ${KHO[k]} (đã làm / theo lịch)`,R.done[k]+' / '+R.exp[k]]));
-  return{title:'T'+(+m.slice(5,7))+'.'+m.slice(0,4),head:['Chỉ tiêu','Cột 2','Cột 3','Cột 4','Cột 5','Cột 6','Cột 7','Cột 8','Cột 9','Cột 10','Cột 11','Cột 12'],rows}}
+  return{title:'T'+(+m.slice(5,7))+'.'+m.slice(0,4),head:['Nội dung',...Array(11).fill('')],rows}}
 function khoSheet(){const rows=[];ACT().forEach(it=>{const q=['TONG','DVN','TC'].map(k=>r2(stock(k,it.id)));const p=lastPrice(it.id);rows.push({r:[it.name,it.group,it.unit,...q,r2(q[0]+q[1]+q[2]),p,Math.round((q[0]+q[1]+q[2])*p),(it.min||{}).DVN||0,(it.min||{}).TC||0]})});
   return{title:'Kho',head:['Mặt hàng','Nhóm','ĐVT','Kho tổng','ĐVN','Trại Cá','Tổng SL','Giá gần nhất','Giá trị','Ngưỡng ĐVN','Ngưỡng TC'],rows}}
-function yearSheet(y){const D=yearData(y,monthsAll());const rows=[];const g=t=>rows.push({g:1,r:[t]});const r=a=>rows.push({r:a});const M=D.M;
-  g('THEO TỪNG THÁNG');r(['Tháng','Mua vào','Đã dùng','ĐVN','Trại Cá','Tồn cuối','Công nợ cuối','Thừa kiểm kê']);D.rows.forEach(x=>r(['T'+(+x.m.slice(5,7)),Math.round(x.buy),Math.round(x.used),Math.round(x.dvn),Math.round(x.tc),Math.round(x.cv),Math.round(x.ap),Math.round(x.thua)]));
-  g('MUA THEO NHÀ CUNG CẤP (gồm VAT)');r(['Nhà cung cấp',...M.map(m=>'T'+(+m.slice(5,7))),'Cả năm']);Object.keys(D.supM).forEach(k=>r([k==='_'?'Mua lẻ ngoài đơn':sup(k).name,...M.map(m=>Math.round(D.supM[k][m]||0)),Math.round(Object.values(D.supM[k]).reduce((a,b)=>a+b,0))]));
-  g('MẶT HÀNG DÙNG NHIỀU NHẤT');r(['Mặt hàng','ĐVT','SL dùng','Giá trị dùng','Tiền mua']);Object.values(D.itY).sort((a,b)=>b.uv-a.uv).forEach(x=>r([x.it.name,x.it.unit,r2(x.uq),Math.round(x.uv),Math.round(x.pv)]));
-  g('GIÁ MUA BÌNH QUÂN THEO THÁNG (chưa VAT)');r(['Mặt hàng',...M.map(m=>'T'+(+m.slice(5,7)))]);Object.values(D.itY).filter(x=>Object.keys(x.pm).length).forEach(x=>r([x.it.name,...M.map(m=>Math.round(x.pm[m]||0)||'')]));
-  return{title:'Cả năm '+y,head:['Chỉ tiêu',...Array.from({length:Math.max(7,M.length+1)},(_,i)=>'Cột '+(i+2))],rows}}
+function yearSheet(y){const D=yearData(y,monthsAll());const rows=[];const g=t=>rows.push({g:1,r:[t]});const r=a=>rows.push({r:a});const h=a=>rows.push({h:1,r:a});const M=D.M;
+  g('THEO TỪNG THÁNG');h(['Tháng','Mua vào','Đã dùng','ĐVN','Trại Cá','Tồn cuối','Công nợ cuối','Thừa kiểm kê']);D.rows.forEach(x=>r(['T'+(+x.m.slice(5,7)),Math.round(x.buy),Math.round(x.used),Math.round(x.dvn),Math.round(x.tc),Math.round(x.cv),Math.round(x.ap),Math.round(x.thua)]));
+  g('MUA THEO NHÀ CUNG CẤP (gồm VAT)');h(['Nhà cung cấp',...M.map(m=>'T'+(+m.slice(5,7))),'Cả năm']);Object.keys(D.supM).forEach(k=>r([k==='_'?'Mua lẻ ngoài đơn':sup(k).name,...M.map(m=>Math.round(D.supM[k][m]||0)),Math.round(Object.values(D.supM[k]).reduce((a,b)=>a+b,0))]));
+  g('MẶT HÀNG DÙNG NHIỀU NHẤT');h(['Mặt hàng','ĐVT','SL dùng','Giá trị dùng','Tiền mua']);Object.values(D.itY).sort((a,b)=>b.uv-a.uv).forEach(x=>r([x.it.name,x.it.unit,r2(x.uq),Math.round(x.uv),Math.round(x.pv)]));
+  g('GIÁ MUA BÌNH QUÂN THEO THÁNG (chưa VAT)');h(['Mặt hàng',...M.map(m=>'T'+(+m.slice(5,7)))]);Object.values(D.itY).filter(x=>Object.keys(x.pm).length).forEach(x=>r([x.it.name,...M.map(m=>Math.round(x.pm[m]||0)||'')]));
+  return{title:'Cả năm '+y,head:['Nội dung',...Array(Math.max(7,M.length+1)).fill('')],rows}}
 async function exportReport(){
   const yr=/^Y/.test(RM);const y=yr?RM.slice(1):RM.slice(0,4);const label=yr?'nam '+y:`T${RM.slice(5,7)}.${RM.slice(0,4)}`;
   const sheets=yr?[yearSheet(y),...monthsAll().filter(m=>m.startsWith(y)).map(monthSheet),khoSheet()]:[monthSheet(RM),khoSheet()];
