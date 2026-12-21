@@ -1690,13 +1690,16 @@ const _rep={};
 function reportFor(m){
   const key=m+'|'+VER;if(_rep[key])return _rep[key];
   const months=monthsAll().filter(x=>x<=m);if(!months.includes(m))months.push(m);
-  const prevAvg={};S.items.forEach(i=>prevAvg[i.id]=i.price||0);const L=LED();
+  const L=LED();
+  /* tồn đầu chưa có giá thì tạm lấy giá của lần mua đầu tiên, để bình quân không bị kéo về 0 */
+  const firstBuy={};L.forEach(l=>{if(l.t==='NHAP'&&l.p&&!firstBuy[l.it])firstBuy[l.it]=l.p});
+  const prevAvg={};S.items.forEach(i=>prevAvg[i.id]=i.price||firstBuy[i.id]||0);
   let res=null,prev=null;
   for(const mm of months){
     const[a,b]=monthRange(mm);const R={m:mm,a,b,items:{},kho:{DVN:0,TC:0},weeks:[0,0,0,0,0],sups:{}};
     S.items.forEach(it=>{
       let oq=stockAll(it.id,add(a,-1));let pq=0,pv=0,uq=0,tq=0,hq=0;const uk={DVN:0,TC:0};const ul=[];
-      L.forEach(l=>{if(l.it!==it.id||l.d<a||l.d>b)return;if(l.t==='DK'){oq+=l.q;if(!prevAvg[it.id])prevAvg[it.id]=l.p||it.price||0}
+      L.forEach(l=>{if(l.it!==it.id||l.d<a||l.d>b)return;if(l.t==='DK'){oq+=l.q;if(!prevAvg[it.id])prevAvg[it.id]=l.p||it.price||firstBuy[it.id]||0}
         if(l.t==='DCT'){tq+=l.q}
         if(l.t==='NHAP'){pq+=l.q;pv+=l.q*(l.p||lastPrice(it.id,l.d)||it.price||0)}
         if(l.t==='DUNG'){uq+=l.q;uk[l.from]=(uk[l.from]||0)+l.q;ul.push(l)}
