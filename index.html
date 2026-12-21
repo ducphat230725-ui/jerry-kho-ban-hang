@@ -721,7 +721,7 @@ async function flush(){
   try{const j=await call({a:'push',items:batch,by:me()?me().name:''});
     QUEUE=QUEUE.filter(q=>!batch.some(b=>b.k===q.k&&b.json===q.json));
     (j.fix||[]).forEach(f=>applyRec(f.k,f.json,false));
-    SYNC={st:'ok',at:Date.now()};saveLocal();flushing=false;render();
+    SYNC={st:'ok',at:Date.now(),okAt:Date.now()};saveLocal();flushing=false;render();setTimeout(paintSync,4000);
     if(QUEUE.length)flush();
   }catch(e){flushing=false;SYNC={st:'err',err:String(e.message||e)};saveLocal();paintSync()}
 }
@@ -755,7 +755,9 @@ function syncBar(){
   if(SYNC.st==='saving')return `<div id="sync" class="strip" style="background:var(--infoBg);color:var(--info)">Đang lưu lên hệ thống...</div>`;
   if(SYNC.st==='err')return `<div id="sync" class="strip" style="background:var(--badBg);color:var(--bad);font-weight:600">Chưa lưu được ${QUEUE.length} thay đổi (dữ liệu vẫn giữ trên máy). <button class="btn sm" style="margin-left:auto;height:28px" onclick="flush()">Thử lại</button></div>`;
   if(SYNC.st==='off')return `<div id="sync" class="strip" style="background:var(--warnBg);color:var(--warn)">Mất kết nối, đang xem bản lưu trên máy.</div>`;
-  return `<div id="sync" class="strip">Đã lưu lúc ${hm(SYNC.at)}</div>`;
+  /* Báo “Đã lưu” 4 giây rồi tự ẩn; lỗi và mất kết nối vẫn hiện cho tới khi xử lý xong */
+  if(Date.now()-(SYNC.okAt||0)<4000)return `<div id="sync" class="strip">Đã lưu lúc ${hm(SYNC.at)}</div>`;
+  return `<div id="sync" hidden></div>`;
 }
 
 /* ---------- dữ liệu ảo cho bản chạy thử ---------- */
