@@ -1144,12 +1144,13 @@ V.kkReview=()=>{
   const low=lines.filter(x=>x.c<((x.it.min||{})[k]||0));const thua=lines.filter(x=>x.used<0);
   low.forEach(x=>{if(KK.sug[x.it.id]==null){const m=x.it.min[k];const rt=rateOf(x.it,k)||m/7;KK.sug[x.it.id]=Math.max(1,Math.ceil(rt*(4+(sup(x.it.sup).lead||2))+m-x.c))}});
   const remain=ACT().length-Object.keys(DT).length-lines.length;
-  const dx=[...low.map(x=>x.it),...Object.keys(KK.add).map(item).filter(it=>!low.some(x=>x.it.id===it.id))];
+  const KB=[];const lowB=low.filter(x=>{if(KK.add[x.it.id])return false;const B=busyOf(x.it.id,k);KB.push(...B);return B.length>0});
+  const dx=[...low.filter(x=>!lowB.includes(x)).map(x=>x.it),...Object.keys(KK.add).map(item).filter(it=>!low.some(x=>x.it.id===it.id))];
   let h=hdr('Xem lại kiểm kê')+`<div class="wrap">`;
   h+=`<div class="minis">${mini('Lần này đếm',lines.length,'or','check')}${mini('Dưới ngưỡng',low.length,'gr','alert')}${mini('Thừa so với app',thua.length,'bl','plus')}${mini('Chưa đếm',remain,'pk','list')}</div>`;
   h+=`<div class="xs mut" style="margin-top:-4px;padding:0 2px">${remain?`${remain} món chưa đếm sẽ không tính lần này, ca sau kiểm tiếp được.`:'Đã đếm đủ tất cả mặt hàng hôm nay.'}</div>`;
   if(thua.length)h+=`<div class="card"><div class="flag" style="color:var(--bad)">${I('alert')}<div>Đếm được nhiều hơn số trên app: có thể có hàng về mà chưa bấm Nhận hàng. Kế toán sẽ xem các dòng này và ghi là điều chỉnh tăng.</div></div><div class="list">${thua.map(x=>`<div class="itm">${thumb(x.it,36)}<div class="nmc"><div class="t">${esc(x.it.name)}</div></div><div class="qty num"><b>+${fq(-x.used)} <small>${U(x.it)}</small></b>${x.it.alt?`<span>${estQ(x.it,-x.used)}</span>`:''}</div></div>`).join('')}</div></div>`;
-  h+=`<div class="sec">Đề xuất bổ sung</div><div class="card">${dx.length?`<div class="note" style="padding-top:10px">Số gợi ý = mức dùng trung bình 4 tuần gần nhất × (số ngày đến lần kiểm sau + số ngày nhà cung cấp giao), cộng ngưỡng tối thiểu, trừ số vừa đếm. Sửa lại nếu biết sắp có đơn lớn. Ghi <b>0</b> là không đề xuất món đó.</div><div class="list">${dx.map(it=>{const c=KK.c[it.id];const q=c!=null?c:stock(k,it.id);return `<div class="itm">${thumb(it,36)}<div class="nmc"><div class="t">${esc(it.name)}</div><div class="s">Còn ${fq(q)} · ngưỡng ${fq((it.min||{})[k]||0)} ${U(it)}</div></div><div class="cntw"><div class="cnt"><input inputmode="decimal" value="${KK.sug[it.id]??''}" onchange="KK.sug['${it.id}']=num(this.value)||0;kkSave();rerender()"><span class="un">${esc(it.unit)}</span></div>${KK.sug[it.id]&&it.alt?`<div class="est num">${estQ(it,KK.sug[it.id])}</div>`:''}</div></div>`}).join('')}</div>`:'<div class="empty">Không có mặt hàng nào dưới ngưỡng</div>'}<button class="li addl" onclick="addSheet('KK')">${I('plus')} Thêm mặt hàng muốn đề xuất</button></div>`;
+  h+=`<div class="sec">Đề xuất bổ sung</div><div class="card">${dx.length?`<div class="note" style="padding-top:10px">Số gợi ý = mức dùng trung bình 4 tuần gần nhất × (số ngày đến lần kiểm sau + số ngày nhà cung cấp giao), cộng ngưỡng tối thiểu, trừ số vừa đếm. Sửa lại nếu biết sắp có đơn lớn. Ghi <b>0</b> là không đề xuất món đó.</div><div class="list">${dx.map(it=>{const c=KK.c[it.id];const q=c!=null?c:stock(k,it.id);return `<div class="itm">${thumb(it,36)}<div class="nmc"><div class="t">${esc(it.name)}</div><div class="s">Còn ${fq(q)} · ngưỡng ${fq((it.min||{})[k]||0)} ${U(it)}</div></div><div class="cntw"><div class="cnt"><input inputmode="decimal" value="${KK.sug[it.id]??''}" onchange="KK.sug['${it.id}']=num(this.value)||0;kkSave();rerender()"><span class="un">${esc(it.unit)}</span></div>${KK.sug[it.id]&&it.alt?`<div class="est num">${estQ(it,KK.sug[it.id])}</div>`:''}</div></div>`}).join('')}</div>`:'<div class="empty">Không có mặt hàng nào dưới ngưỡng</div>'}<button class="li addl" onclick="addSheet('KK')">${I('plus')} Thêm mặt hàng muốn đề xuất</button></div>`+busyNote(lowB.length,KB);
   h+=`<label class="f">Ghi chú gửi kế toán / quản lý<textarea class="inp" id="kkNote" placeholder="Ví dụ: tuần sau có 30 bánh sinh nhật đặt trước" onchange="KK.note=this.value;kkSave()">${esc(KK.note||'')}</textarea></label>`;
   const nDx=dx.filter(it=>(KK.sug[it.id]||0)>0).length;
   h+=`<div style="height:60px"></div><div class="sticky"><button class="btn" onclick="back()">Sửa tiếp</button><button class="btn pri grow" onclick="kkSubmit()">Gửi kiểm kê${nDx?' + đề xuất':''}</button></div>`;
@@ -1167,7 +1168,7 @@ function kkSubmit(){const k=KK.kho;const u=me();const first=isFirst(k);const DT=
   const c={id:uid(),code:nextCode('KK',S.counts),kho:k,d:TODAY,by:u.name,lines,first,note,at:Date.now(),part:Object.keys(DT).length+lines.length<ACT().length};
   if(first)put('d',{id:'dk-'+k+'-'+uid(),kho:k,d:TODAY,by:u.name,fromKK:true,lines:lines.map(l=>({it:l.it,q:l.cnt,p:item(l.it).price||0}))});
   put('k',c);
-  const req=Object.entries(KK.sug).filter(([id,q])=>q>0&&(KK.add[id]||(KK.c[id]!=null&&KK.c[id]<((item(id).min||{})[k]||0)))).map(([it,q])=>({it,q}));
+  const req=Object.entries(KK.sug).filter(([id,q])=>q>0&&(KK.add[id]||(KK.c[id]!=null&&KK.c[id]<((item(id).min||{})[k]||0)&&!busyOf(id,k).length))).map(([it,q])=>({it,q}));
   if(req.length)put('r',{id:uid(),code:nextCode('DX',S.reqs),kho:k,by:u.name,d:TODAY,at:Date.now(),lines:req,st:'moi',countId:c.code,note});
   kkClear();home();commit(req.length?`Đã lưu kiểm kê ${lines.length} món và gửi ${req.length} dòng đề xuất`:`Đã lưu kiểm kê ${lines.length} món`)}
 
@@ -1275,13 +1276,13 @@ function reqNo(id){sheet(`<div class="hd"><b class="grow">Không đồng ý đ�
 /* BH tạo đề xuất bất cứ lúc nào (không cần chờ kiểm kê) */
 let DX=null;
 V.dxTao=()=>{
-  const u=me();const k=u.kho;if(!DX||DX.kho!==k){DX={kho:k,q:{}};ACT().forEach(it=>{const s=suggest(it,k);if(s>0)DX.q[it.id]=s})}
+  const u=me();const k=u.kho;if(!DX||DX.kho!==k){DX={kho:k,q:{}};ACT().forEach(it=>{if(busyOf(it.id,k).length)return;const s=suggest(it,k);if(s>0)DX.q[it.id]=s})}
   const last=S.counts.filter(c=>c.kho===k).sort((a,b)=>a.d<b.d?-1:1).slice(-1)[0];const age=last?diffD(last.d,TODAY):99;
-  const ids=Object.keys(DX.q);
+  const ids=Object.keys(DX.q);const HB=[];let hn=0;ACT().forEach(it=>{if(DX.q[it.id]!=null)return;const B=busyOf(it.id,k);if(B.length&&lvl(it,k,stock(k,it.id))!=='ok'){hn++;HB.push(...B)}});
   let h=hdr('Tạo đề xuất · '+KHO[k])+`<div class="wrap">`;
   if(age>4)h+=`<div class="today" style="background:var(--warnBg);border-color:#F0D9A8;color:var(--warn)">${I('alert')}<div class="sm"><b>Đã ${last?age+' ngày':'lâu'} chưa kiểm kê.</b> Số tồn bên dưới là số app tính, có thể lệch với thực tế. Nên kiểm lại trước khi đề xuất.</div></div>`;
   h+=`<div class="card pad sm">Đề xuất gửi kế toán. Món dưới ngưỡng đã được điền sẵn số gợi ý, sửa được. Ghi <b>0</b> là bỏ món đó. Cần món khác thì bấm “Thêm mặt hàng”.</div>`;
-  h+=`<div class="card list">${ids.map(id=>{const it=item(id);const q=stock(k,id);const l=lvl(it,k,q);return `<div class="itm">${thumb(it,40)}<div class="nmc"><div class="t">${esc(it.name)}</div><div class="s"><span class="dot d-${l==='neu'?'ok':l}"></span> Còn ${fq(q)} · ngưỡng ${fq((it.min||{})[k]||0)} ${U(it)}</div></div><div class="cntw"><div class="cnt"><input inputmode="decimal" value="${DX.q[id]}" onchange="DX.q['${id}']=num(this.value)||0;rerender()"><span class="un">${esc(it.unit)}</span></div>${DX.q[id]&&it.alt?`<div class="est num">${estQ(it,DX.q[id])}</div>`:''}</div></div>`}).join('')||'<div class="empty">Chưa có món nào dưới ngưỡng</div>'}<button class="li addl" onclick="addSheet('DX')">${I('plus')} Thêm mặt hàng</button></div>`;
+  h+=`<div class="card list">${ids.map(id=>{const it=item(id);const q=stock(k,id);const l=lvl(it,k,q);return `<div class="itm">${thumb(it,40)}<div class="nmc"><div class="t">${esc(it.name)}</div><div class="s"><span class="dot d-${l==='neu'?'ok':l}"></span> Còn ${fq(q)} · ngưỡng ${fq((it.min||{})[k]||0)} ${U(it)}</div></div><div class="cntw"><div class="cnt"><input inputmode="decimal" value="${DX.q[id]}" onchange="DX.q['${id}']=num(this.value)||0;rerender()"><span class="un">${esc(it.unit)}</span></div>${DX.q[id]&&it.alt?`<div class="est num">${estQ(it,DX.q[id])}</div>`:''}</div></div>`}).join('')||`<div class="empty">${hn?'Không còn món nào cần đề xuất thêm':'Chưa có món nào dưới ngưỡng'}</div>`}<button class="li addl" onclick="addSheet('DX')">${I('plus')} Thêm mặt hàng</button></div>`+busyNote(hn,HB);
   h+=`<label class="f">Ghi chú<textarea class="inp" id="dxNote" placeholder="Ví dụ: cuối tuần có tiệc 50 hộp"></textarea></label>`;
   const n=ids.filter(id=>DX.q[id]>0).length;
   h+=`<div style="height:60px"></div><div class="sticky"><button class="btn pri full" ${n?'':'disabled'} onclick="dxSubmit()">${I('send')}Gửi đề xuất (${n} món)</button></div>`;
@@ -1313,6 +1314,10 @@ const pendOrders=()=>S.orders.filter(o=>(o.st==='cho_duyet'||o.st==='da_duyet')&
 const pendOf=(id,k)=>pendOrders().filter(o=>o.kho===k&&o.lines.some(l=>l.it===id));
 /* đề xuất chi nhánh chưa xử lý xong có mặt hàng này: ẩn khỏi gợi ý để khỏi đặt trùng */
 const pendReqOf=(id,k)=>S.reqs.filter(r=>r.type!=='mokk'&&r.st==='moi'&&r.kho===k&&r.lines.some(l=>l.it===id));
+/* Món chi nhánh đã đề xuất (chờ kế toán) hoặc đã có đơn chưa về: ẩn khỏi gợi ý của chi nhánh để khỏi gửi trùng */
+const busyOf=(id,k)=>[...pendReqOf(id,k).map(r=>['dxCT',r]),...pendOf(id,k).map(o=>['donCT',o])];
+function busyNote(n,B){if(!n)return'';const m=new Map();B.forEach(([v,x])=>m.set(x.id,[v,x]));
+  return `<div class="xs mut" style="padding:2px 4px 8px">Đã ẩn ${n} món dưới ngưỡng vì đã gửi đề xuất hoặc đã đặt hàng, đang chờ: ${[...m.values()].map(([v,x])=>`<a href="#" onclick="event.preventDefault();go('${v}','${x.id}')"><b>${esc(x.code)}</b></a>`).join(', ')}. Cần thêm thì bấm “Thêm mặt hàng”.</div>`}
 V.denghi=()=>{
   if(!DN.init){DN={sel:{},sup:{},open:{},init:1};ACT().forEach(it=>CN.forEach(k=>{if(pendOf(it.id,k).length||pendReqOf(it.id,k).length)return;const s=suggest(it,k);if(s>0)DN.sel[it.id+'|'+k]=s}))}
   DN.sup=DN.sup||{};DN.open=DN.open||{};
@@ -1635,13 +1640,31 @@ function editItem(id){if(!canEdit()){toast('Kế toán viên chỉ xem, không s
   <div class="row"><label class="f grow">Đơn vị phụ (nếu có)<input class="inp" id="eiA" value="${esc(it.alt?.n||'')}" placeholder="Ví dụ: Cái"></label><label class="f grow">1 ĐV chính = ? ĐV phụ<input class="inp" id="eiF" inputmode="decimal" value="${it.alt?.f||''}"></label></div>
   <div class="row"><label class="f grow">Ngưỡng ĐVN<input class="inp" id="eiM1" inputmode="decimal" value="${it.min.DVN||0}"></label><label class="f grow">Ngưỡng Trại Cá<input class="inp" id="eiM2" inputmode="decimal" value="${it.min.TC||0}"></label></div>
   <div class="row"><label class="f grow">Nhà cung cấp<select class="inp" id="eiS">${S.sups.map(s=>`<option value="${esc(s.id)}" ${s.id===it.sup?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label><label class="f grow">Giá tham khảo<input class="inp" id="eiP" inputmode="numeric" value="${it.price||''}"></label></div><div class="f">Nhà cung cấp khác (nếu có)<div id="eiS2w">${s2Rows(String(it.sup2||'').split(/[,;\s]+/).filter(Boolean))}</div><button class="btn sm" style="margin-top:6px" onclick="s2Add()">${I('plus')}Thêm nhà cung cấp khác</button></div>
-  <button class="btn pri full" onclick="saveItem()">Lưu</button></div>`)}
+  <button class="btn pri full" onclick="saveItem()">Lưu</button>${id&&cvRecs(id).n?`<button class="btn full" onclick="cvItem('${id}','')">Quy đổi số liệu cũ sang đơn vị ${esc(it.unit.toLowerCase())}</button>`:''}</div>`)}
 function s2Rows(L){return L.map((x,i)=>`<div class="row s2r" style="gap:6px;margin-top:6px"><select class="inp grow">${S.sups.map(s=>`<option value="${esc(s.id)}" ${s.id===x?'selected':''}>${esc(s.name)}</option>`).join('')}</select><button class="btn sm" onclick="this.parentNode.remove()" aria-label="Bỏ">${I('x')}</button></div>`).join('')}
 function s2Add(){$('#eiS2w').insertAdjacentHTML('beforeend',s2Rows([(S.sups.find(s=>s.id!==$('#eiS').value)||{}).id||'']))}
 function saveItem(){const n=$('#eiN').value.trim();if(!n){toast('Cần nhập tên');return}const it=EI;
   if(!it.id){let k=S.items.length+1;while(S.items.some(x=>x.id===N(k)))k++;it.id=N(k);it.isNew=true}
   it.name=n;it.group=$('#eiG').value;it.unit=$('#eiU').value.trim()||'Cái';it.alt=$('#eiA').value.trim()&&num($('#eiF').value)?{n:$('#eiA').value.trim(),f:num($('#eiF').value)}:null;it.min={DVN:num($('#eiM1').value)||0,TC:num($('#eiM2').value)||0};it.sup=$('#eiS').value;it.sup2=[...new Set([...document.querySelectorAll('.s2r select')].map(x=>x.value).filter(x=>x&&x!==$('#eiS').value))].join(',');it.alias=$('#eiAl').value.trim();it.price=num($('#eiP').value)||0;
-  delete it.isNew;put('i',it);closeSheet();commit('Đã lưu mặt hàng')}
+  const old=item(it.id),oU=old&&old.unit;delete it.isNew;put('i',it);closeSheet();commit('Đã lưu mặt hàng');
+  if(oU&&oU!==it.unit&&cvRecs(it.id).n)cvItem(it.id,oU)}
+/* Đổi đơn vị chính khi đã có số liệu: quy đổi mọi chứng từ cũ của mặt hàng sang đơn vị mới */
+function cvRecs(id){const has=x=>(x.lines||[]).some(l=>l.it===id)||(x.recs||[]).some(r=>r.lines.some(l=>l.it===id));
+  const R={d:S.opens.filter(has),k:S.counts.filter(has),o:S.orders.filter(has),t:S.trans.filter(has),r:S.reqs.filter(has)};R.n=R.d.length+R.k.length+R.o.length+R.t.length+R.r.length;return R}
+function cvItem(id,oU){const it=item(id);const R=cvRecs(id);
+  sheet(`<div class="hd"><b class="grow">Quy đổi số liệu cũ</b><button onclick="closeSheet()">${I('x')}</button></div><div class="fx">
+  <div class="sm"><b>${esc(it.name)}</b> đã có ${R.n} chứng từ (tồn đầu kỳ, kiểm kê, đơn mua, phiếu…) ghi theo đơn vị cũ. Đổi đơn vị mà không quy đổi thì số cũ bị hiểu sai, ví dụ 150 cái thành 150 ${esc(it.unit.toLowerCase())}.</div>
+  <div class="row"><label class="f grow">Đơn vị cũ<input class="inp" id="cvU" value="${esc(oU||'')}" placeholder="Ví dụ: Cái"></label><label class="f grow">1 ${esc(it.unit)} = ? đơn vị cũ<input class="inp" id="cvF" inputmode="decimal" oninput="cvPrev('${id}')"></label></div>
+  <div id="cvP" class="card pad sm">${cvPrevH(id,0)}</div>
+  <div class="note">Số lượng cũ chia cho hệ số, đơn giá cũ nhân lên tương ứng, nên giá trị tiền giữ nguyên. Ngưỡng và giá tham khảo không đổi, chị kiểm lại trong mục Sửa mặt hàng.</div>
+  <button class="btn pri full" onclick="cvDo('${id}')">Quy đổi số liệu cũ</button><button class="btn full" onclick="closeSheet()">Không quy đổi (số cũ đã đúng đơn vị mới)</button></div>`)}
+function cvPrevH(id,f){const it=item(id);return ['TONG','DVN','TC'].map(k=>{const q=stock(k,id);return q?`<div class="row"><span class="grow">${KHO[k]}</span><span class="num">${fq(q)} ${esc(it.unit.toLowerCase())}${f?` → <b>${fq(Math.round(q/f*1e4)/1e4)} ${esc(it.unit.toLowerCase())}</b>`:''}</span></div>`:''}).join('')||'<span class="mut">Hiện không còn tồn ở kho nào</span>'}
+function cvPrev(id){const f=num($('#cvF').value);$('#cvP').innerHTML=cvPrevH(id,f>0?f:0)}
+function cvDo(id){const f=num($('#cvF').value);if(!(f>0)){toast('Nhập hệ số quy đổi, ví dụ 1 dây = 50 cái thì ghi 50');return}
+  const it=item(id),R=cvRecs(id),Q=x=>x==null?x:Math.round(x/f*1e4)/1e4,P=x=>x?Math.round(x*f*100)/100:x;
+  const fx=l=>{if(l.it!==id)return;['q','rq','cnt','book','used'].forEach(k=>{if(l[k]!=null)l[k]=Q(l[k])});if(l.p)l.p=P(l.p);(l.adj||[]).forEach(a=>a.q=Q(a.q));if(l.un)l.un=it.unit};
+  ['d','k','o','t','r'].forEach(kd=>R[kd].forEach(x0=>{const x=cp(x0);(x.lines||[]).forEach(fx);(x.recs||[]).forEach(r=>r.lines.forEach(fx));(x.cv=x.cv||[]).push({it:id,f,from:$('#cvU').value.trim(),to:it.unit,at:TODAY});put(kd,x)}));
+  closeSheet();commit('Đã quy đổi '+R.n+' chứng từ sang '+it.unit.toLowerCase())}
 V.ncc=()=>hdr('Nhà cung cấp')+`<div class="wrap">${canEdit()?`<button class="btn pri full" onclick="editSup('')">${I('plus')}Thêm nhà cung cấp</button>`:''}<div class="card list">${S.sups.map(s=>{const n=S.items.filter(i=>i.sup===s.id).length;const open=S.orders.filter(o=>o.sup===s.id&&o.recvAt&&!o.paid).reduce((x,o)=>x+orderTotal(o,true),0);return `<button class="li" onclick="editSup('${esc(s.id)}')"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${s.phone?esc(s.phone)+' · ':''}${n} mặt hàng · ${s.lead?'giao '+s.lead+' ngày':'giao trong ngày'} · ${s.term?'nợ '+s.term+' ngày':'trả khi giao'}${s.vat?' · VAT '+s.vat+'%':''}</div>${s.note?`<div class="s">${esc(s.note)}</div>`:''}</div><div class="r"><b class="num">${fmk(open)}</b><div class="xs mut">còn nợ</div></div></button>`}).join('')}</div><div class="note" style="padding:0 2px">Sửa được cả trong tab NHÀ CUNG CẤP của Google Sheet.</div></div>`;
 function editSup(id){if(!canEdit()){toast('Kế toán viên chỉ xem, không sửa được');return}const s=id?cp(sup(id)):{id:'',name:'',phone:'',term:0,lead:1,note:'',vat:0};
   sheet(`<div class="hd"><b class="grow">${id?'Sửa nhà cung cấp':'Thêm nhà cung cấp'}</b><button onclick="closeSheet()">${I('x')}</button></div><div class="fx">
