@@ -648,6 +648,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input[type=date].inp{height:42px;line-height:42px;padding-top:0;padding-bottom:0;display:flex;align-items:center}
 input[type=date].inp::-webkit-date-and-time-value{margin:0;padding:0;line-height:40px;height:40px;text-align:left}
 input[type=date].inp::-webkit-datetime-edit{padding:0;line-height:40px}
+/* Đơn mua: bộ lọc 2 hàng, thanh tiến trình */
+.chips.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chips.g4 .chip{justify-content:center;padding:0 3px;font-size:12px;white-space:nowrap;min-width:0;letter-spacing:-.1px}
+.chips.g4 .chip i{padding:0 5px;font-size:11px}
+.stb{display:flex;gap:3px;margin-top:6px;max-width:190px}
+.stb i{flex:1;height:5px;border-radius:3px;background:#E6DED4}
+.stb i.done{background:var(--ok)}.stb i.cur{background:var(--honey)}.stb i.part{background:linear-gradient(90deg,var(--ok) 50%,var(--honey) 50%)}.stb i.bad{background:var(--bad)}
+.stp{display:flex;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.stp>div{flex:1;min-width:0;text-align:center;position:relative;font-size:10.5px;line-height:1.25;color:var(--mut)}
+.stp>div:not(:first-child)::before{content:'';position:absolute;top:11px;right:50%;width:100%;height:2px;background:#E6DED4;z-index:0}
+.stp>div.done::before,.stp>div.cur::before,.stp>div.part::before,.stp>div.bad::before{background:var(--ok)}
+.stp span{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;margin:0 auto 4px;border-radius:50%;background:#EFE8DF;color:var(--mut);font-weight:700;font-size:11px}
+.stp span svg{width:13px;height:13px}
+.stp .done span{background:var(--ok);color:#fff}.stp .cur span{background:var(--honey);color:#fff;box-shadow:0 0 0 4px rgba(201,139,43,.2)}.stp .part span{background:var(--honey);color:#fff}.stp .bad span{background:var(--bad);color:#fff}
+.stp b{display:block;font-weight:600;padding:0 2px}.stp .done b{color:var(--ok)}.stp .cur b,.stp .part b{color:#7A5410}.stp .bad b{color:var(--bad)}
+.chips.g4 .chip{font-size:11.5px;padding:0 2px;gap:3px}.chips.g4 .chip i{padding:0 4px;font-size:10.5px}
 </style>
 </head>
 <body>
@@ -808,8 +824,9 @@ function phView(list){if(!list||!list.length)return'';const k=PHV.push(list)-1;r
 let LB={l:[],i:0,z:1};
 function dlUrl(u){const m=String(u).match(/\/d\/([\w-]{20,})/);return m?'https://drive.google.com/uc?export=download&id='+m[1]:u}
 function phOpen(l,i){LB={l,i,z:1};lbPaint()}
-function lbPaint(){const u=LB.l[LB.i];const n=LB.l.length;
-  $('#layer').innerHTML=`<div class="lb"><div class="lbt"><span>${LB.i+1}/${n}</span><span class="grow"></span><button onclick="lbZ(-1)" aria-label="Thu nhỏ">−</button><button onclick="lbZ(0)">${Math.round(LB.z*100)}%</button><button onclick="lbZ(1)" aria-label="Phóng to">+</button><a href="${esc(dlUrl(u))}" ${u.startsWith('data:')?'download="anh-chung-tu.jpg"':'target="_blank" rel="noopener"'}>Tải về</a><button onclick="closeSheet()" aria-label="Đóng">${I('x')}</button></div>
+function lbClose(){const e=document.getElementById('lbx');if(e)e.remove()}
+function lbPaint(){const u=LB.l[LB.i];const n=LB.l.length;let box=document.getElementById('lbx');if(!box){box=document.createElement('div');box.id='lbx';document.body.appendChild(box)}
+  box.innerHTML=`<div class="lb"><div class="lbt"><span>${LB.i+1}/${n}</span><span class="grow"></span><button onclick="lbZ(-1)" aria-label="Thu nhỏ">−</button><button onclick="lbZ(0)">${Math.round(LB.z*100)}%</button><button onclick="lbZ(1)" aria-label="Phóng to">+</button><a href="${esc(dlUrl(u))}" ${u.startsWith('data:')?'download="anh-chung-tu.jpg"':'target="_blank" rel="noopener"'}>Tải về</a><button onclick="lbClose()" aria-label="Đóng">${I('x')}</button></div>
   <div class="lbb" ondblclick="lbZ(LB.z>1?0:1)"><img src="${esc(u)}" style="width:${LB.z*100}%" alt=""></div>
   ${n>1?`<button class="lbn l" onclick="LB.i=(LB.i+${n}-1)%${n};LB.z=1;lbPaint()">‹</button><button class="lbn r" onclick="LB.i=(LB.i+1)%${n};LB.z=1;lbPaint()">›</button>`:''}</div>`}
 function lbZ(d){LB.z=d===0?1:Math.min(4,Math.max(1,LB.z+(d>0?.5:-.5)));lbPaint()}
@@ -1510,11 +1527,11 @@ function wkGrp(list,df,rf,open){const wk=d=>{const x=pd(d);const w=(x.getUTCDay(
 V.don=a=>{
   if(a)DF=a;const r=role();const u=me();const bh=r==='BH';const from=FROM2();const dt=o=>o.recvAt||o.at;
   let os=[...S.orders].filter(o=>!bh||(o.kho===u.kho&&dt(o)>=from)).sort((x,y)=>(dt(y)+y.code).localeCompare(dt(x)+x.code));
-  const F=bh?[['','Tất cả'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['nhan','Đã nhận'],['off','Ngoài đơn']]:[['','Tất cả'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['da_nhan','Chờ điền giá'],['unpaid','Chưa thanh toán'],['off','Ngoài đơn'],['hoan_tat','Đã xong']];
+  const F=bh?[['','Tất cả'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['nhan','Đã nhận'],['off','Ngoài đơn']]:[['','Tất cả'],['off','Ngoài đơn'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['da_nhan','Chờ điền giá'],['unpaid','Chưa TT'],['hoan_tat','Đã xong']];
   if(!F.some(f=>f[0]===DF))DF='';
   if(!bh&&DKH)os=os.filter(o=>o.kho===DKH);
   const flt=(o,f)=>!f||(f==='unpaid'?o.recvAt&&!o.paid:f==='off'?o.offPlan:f==='nhan'?o.recvAt&&!o.offPlan:o.st===f);
-  let h=hdr(bh?'Đơn đã đặt · '+KHO[u.kho]:'Đơn mua')+`<div class="wrap">${!bh?`<button class="btn pri full" onclick="DN={sel:{}};go('denghi')">${I('plus')}Tạo đề nghị mua</button>`+kseg([['','Tất cả'],['DVN',KHO_NAME.DVN],['TC',KHO_NAME.TC]],DKH,"DKH='@';render()"):''}<div class="chips wr">${F.map(([k,t])=>`<button class="chip ${DF===k?'on':''}" onclick="DF='${k}';render()">${t}<i>${os.filter(o=>flt(o,k)).length}</i></button>`).join('')}</div>`;
+  let h=hdr(bh?'Đơn đã đặt · '+KHO[u.kho]:'Đơn mua')+`<div class="wrap">${!bh?`<button class="btn pri full" onclick="DN={sel:{}};go('denghi')">${I('plus')}Tạo đề nghị mua</button>`+kseg([['','Tất cả'],['DVN',KHO_NAME.DVN],['TC',KHO_NAME.TC]],DKH,"DKH='@';render()"):''}<div class="chips wr ${bh?'':'g4'}">${F.map(([k,t])=>`<button class="chip ${DF===k?'on':''}" onclick="DF='${k}';render()">${t}<i>${os.filter(o=>flt(o,k)).length}</i></button>`).join('')}</div>`;
   h+=`<div class="search"><span>${I('search')}</span><input class="inp" placeholder="Tìm theo nhà cung cấp hoặc mã đơn" value="${esc(LSQ)}" oninput="LSQ=this.value;clearTimeout(window._lq);window._lq=setTimeout(()=>{rerender();const e=document.querySelector('.search input');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},350)"></div>`;
   const dq=LSQ.trim().toLowerCase();if(dq)os=os.filter(o=>((o.sup?sup(o.sup).name:o.supName||'')+' '+o.code).toLowerCase().includes(dq));
   if(bh){const nw=S.reqs.filter(x=>x.kho===u.kho&&x.type!=='mokk'&&x.st==='moi').length;h+=`<button class="ndcard" onclick="go('dexuat')"><span class="ic3">${I('send')}</span><div class="grow"><b>Đề xuất đã gửi${nw?' · '+nw+' đang chờ kế toán':''}</b><div class="xs">Đề xuất của chi nhánh và kết quả kế toán xử lý</div></div>${I('chev','chev')}</button>`}
@@ -1525,11 +1542,22 @@ V.don=a=>{
   if(bh)h+=`<div class="xs mut" style="padding:0 2px">Đơn mua do kế toán tạo (từ đề xuất của chi nhánh) và đơn nhập ngoài đơn. <b>Chờ duyệt</b> là đơn kế toán đã lập, đang chờ lãnh đạo duyệt. Hiển thị 2 tháng gần nhất (từ ${ddy(from)}), tháng trước gom lại bấm để mở.</div>`;
   return h+'</div>';
 };
+/* tiến trình một đơn: ai làm bước nào, đang ở đâu */
+function oSteps(o){const ld=o.apBy&&o.apBy===o.by&&o.apAt===o.at;const priced=o.st==='hoan_tat'||o.priced;
+  const L=o.offPlan?[['NV mua ngoài',1],['KT điền giá',priced],['Thanh toán',o.paid]]
+   :[[ld?'LĐ đặt đơn':o.fromReq?'NV đề xuất, KT tạo':'KT tạo đơn',1],...(ld?[]:[[o.st==='tu_choi'?'LĐ từ chối':'LĐ duyệt',o.st!=='cho_duyet'&&o.st!=='tu_choi',o.st==='tu_choi']]),['NV nhận hàng',!!o.recvAt,0,isPart(o)],['KT điền giá',priced],['Thanh toán',o.paid,0,!o.paid&&paidAmt(o)>0]];
+  let cur=false;return L.map(([t,d,bad,part])=>{let st=bad?'bad':d?'done':'todo';if(st==='todo'&&!cur){cur=true;st=part?'part':'cur'}else if(part&&st==='todo')st='todo';return{t,st}})}
+function oStepsBH(o){const ld=o.apBy&&o.apBy===o.by&&o.apAt===o.at;
+  const L=[[o.fromReq?'Chi nhánh đề xuất':ld?'LĐ đặt đơn':'KT tạo đơn',1],...(ld?[]:[[o.st==='tu_choi'?'Không duyệt':'LĐ duyệt',o.st!=='cho_duyet'&&o.st!=='tu_choi',o.st==='tu_choi']]),['Nhận hàng',!!o.recvAt,0,isPart(o)]];
+  let cur=false;return L.map(([t,d,bad,part])=>{let st=bad?'bad':d?'done':'todo';if(st==='todo'&&!cur){cur=true;st=part?'part':'cur'}return{t,st}})}
+function stepBar(o){return `<div class="stb">${oSteps(o).map(x=>`<i class="${x.st}"></i>`).join('')}</div>`}
+function stepper(o,bh){const S=bh?oStepsBH(o):oSteps(o);return `<div class="stp">${S.map((x,i)=>`<div class="${x.st}"><span>${x.st==='done'?I('tick'):x.st==='bad'?I('x'):i+1}</span><b>${esc(x.t)}</b></div>`).join('')}</div>`}
 V.donCT=id=>{
   const o=S.orders.find(x=>x.id===id);if(!o)return hdr('Không tìm thấy đơn');const r=role();const s=isPart(o)?['Đã nhận một phần','p-info']:ST[o.st]||['',''];const showP=r!=='BH';
   if(o.offPlan&&r==='KT'&&!o.seen){put('o',{...o,seen:true});saveLocal();if(!DEMO)setTimeout(flush,50)}
   let h=hdr(esc(o.code))+`<div class="wrap"><div class="card pad"><div class="row"><div class="grow"><b>${o.sup?esc(sup(o.sup).name):esc(o.supName)}</b><div class="sm mut">Giao về ${KHO_FULL[o.kho]}</div></div><span class="pill ${o.offPlan?'p-bad':o.late?'p-info':s[1]}">${o.offPlan?'Ngoài đơn':o.late?'Phiếu bị sót':s[0]}</span></div>
    <div class="sm" style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:10px"><span class="mut">Tạo</span><span>${esc(o.by)} · ${ddy(o.at)}</span>${o.apBy?`<span class="mut">${o.st==='tu_choi'?'Từ chối':'Duyệt'}</span><span>${esc(o.apBy)} · ${ddy(o.apAt)}</span>`:''}${o.recvAt?`<span class="mut">Nhận</span><span>${esc(o.recvBy)} · ${ddy(o.recvAt)}</span>`:''}${o.inv&&showP?`<span class="mut">Số hoá đơn</span><span><b>${esc(o.inv)}</b></span>`:''}${o.due&&!o.paid&&o.recvAt?`<span class="mut">Hạn trả</span><span style="${isDue(o)?'color:var(--bad);font-weight:600':''}">${ddy(o.due)}</span>`:''}${o.paid?`<span class="mut">Thanh toán</span><span style="color:var(--ok)">${ddy(o.paidAt)} · ${esc(o.payM)}${o.payNote?' · '+esc(o.payNote):''}</span>`:''}${o.reason?`<span class="mut">Lý do</span><span>${esc(o.reason)}</span>`:''}${o.fromReq?`<span class="mut">Từ đề xuất</span><span>${esc(o.fromReq)}</span>`:''}${(o.pays||[]).length&&!o.paid&&showP?`<span class="mut">Đã trả</span><span>${fm(paidAmt(o))} · còn <b style="color:var(--bad)">${fm(owed(o))}</b></span>`:''}</div>
+   ${showP?stepper(o):o.offPlan?'':stepper(o,1)}
    ${o.ldNote&&showP?`<div class="today" style="margin-top:10px;background:var(--badBg);border-color:#F1C9C4;color:var(--bad)">${I('crown')}<div class="sm"><b>${esc(o.ldBy||'Lãnh đạo')} yêu cầu sửa:</b> ${esc(o.ldNote)}</div></div>`:''}
    ${phView((o.recs||[]).length>1?photosOf(o):[...new Set([...photosOf(o),...(o.recs||[]).flatMap(photosOf)])])}</div>`;
   if((o.recs||[]).length>1||isPart(o))h+=`<div class="sec">Các lần nhận hàng (${o.recs.length})</div><div class="card list">${o.recs.map((rc,j)=>`<div class="itm"><div class="nmc"><div class="t">Lần ${j+1} · ${ddw(rc.at)} · ${esc(rc.by)}</div><div class="s">${rc.lines.map(l=>esc(item(l.it).name)+' <b>'+fq(l.q)+' '+U(item(l.it))+'</b>').join(', ')}</div>${phView(photosOf(rc))}</div></div>`).join('')}</div>${isPart(o)?`<div class="xs mut" style="padding:0 2px">Đơn đang chờ giao tiếp phần còn lại. Hàng đã nhận đã vào tồn kho.</div>`:''}`;
@@ -1558,20 +1586,23 @@ function priceOrder(id){const o=cp(S.orders.find(x=>x.id===id));let miss=0;o.lin
 function copyMsg(id){const o=S.orders.find(x=>x.id===id);const t=`Jerry Bakery đặt hàng (${o.code}):\n`+o.lines.map(l=>`- ${item(l.it).name}: ${fq(l.q)} ${item(l.it).unit.toLowerCase()}`).join('\n')+`\nGiao về: ${KHO_FULL[o.kho]}. Cảm ơn anh/chị!`;
   try{navigator.clipboard.writeText(t).then(()=>toast('Đã copy tin nhắn, dán vào Zalo nhà cung cấp'),()=>showText(t))}catch(e){showText(t)}}
 function showText(t){sheet(`<div class="hd"><b class="grow">Tin nhắn đặt hàng</b><button onclick="closeSheet()">${I('x')}</button></div><textarea class="inp" style="height:200px" readonly>${esc(t)}</textarea><div class="xs mut" style="margin-top:6px">Giữ ngón tay để chọn và sao chép</div>`)}
-let PAYP='';
-function paySheet(ids){PAYP='';const os=ids.map(id=>S.orders.find(o=>o.id===id));const t=os.reduce((s,o)=>s+owed(o),0);const one=ids.length===1;
+let PAYP=[];
+function payPh(){return `<div class="phs">${PAYP.map((d,i)=>`<div class="ph"><img src="${d}" onclick="phOpen(PAYP,${i})" alt=""><button onclick="PAYP.splice(${i},1);payPaint()" aria-label="Xoá ảnh">${I('x')}</button></div>`).join('')}${PAYP.length<PMAX?`<button class="ph add" onclick="payPick()">${I('cam')}<span>${PAYP.length?'Thêm ảnh':'Chụp ảnh chứng từ'}</span><i>${PAYP.length}/${PMAX}</i></button>`:''}</div>`}
+function payPaint(){const e=$('#pdPh');if(e)e.innerHTML=payPh()}
+function payPick(){const n=PMAX-PAYP.length;if(n<=0)return;pickImage(d=>{if(PAYP.length<PMAX){PAYP.push(d);payPaint()}},1000,n)}
+function paySheet(ids){PAYP=[];const os=ids.map(id=>S.orders.find(o=>o.id===id));const t=os.reduce((s,o)=>s+owed(o),0);const one=ids.length===1;
   sheet(`<div class="hd"><b class="grow">Ghi nhận thanh toán</b><button onclick="closeSheet()">${I('x')}</button></div><div class="fx"><div>${ids.length} đơn · còn phải trả <b class="tred">${fm(t)}</b>${one&&paidAmt(os[0])?`<div class="xs mut">Đã trả trước ${fm(paidAmt(os[0]))}</div>`:''}</div>
   ${one?`<label class="f">Số tiền lần này (trả một phần thì sửa số)<input class="inp" id="pdA" inputmode="numeric" value="${Math.round(t)}"></label>`:'<div class="xs mut">Chọn nhiều đơn thì mỗi đơn được ghi trả đủ phần còn lại.</div>'}
   <label class="f">Ngày thanh toán<input class="inp" type="date" id="pdD" value="${TODAY}"></label>
   <label class="f">Hình thức<select class="inp" id="pdM">${PAYM.map(x=>`<option>${x}</option>`).join('')}</select></label>
   <label class="f">Ghi chú / số chứng từ<input class="inp" id="pdN" placeholder="Ví dụ: UNC 1214"></label>
-  <div id="pdPh"><button class="btn full" onclick="pickImage(d=>{PAYP=d;$('#pdPh').innerHTML='<img class=photo src='+d+'><div class=\'xs mut\'>Đã chụp ảnh chứng từ</div>'})">${I('cam')}Chụp ảnh chứng từ / uỷ nhiệm chi</button></div>
+  <div class="f">Ảnh chứng từ / uỷ nhiệm chi (tối đa ${PMAX} ảnh)<div id="pdPh">${payPh()}</div></div>
   <button class="btn pri full" onclick="doPay('${ids.join(',')}')">Xác nhận</button></div>`)}
 function doPay(s){const ids=s.split(',');const u=me();const d=$('#pdD').value||TODAY,m=$('#pdM').value,n=$('#pdN').value;const one=ids.length===1;const A=one?num($('#pdA').value):0;
   if(one&&!(A>0)){toast('Nhập số tiền');return}
-  ids.forEach(id=>{const o=cp(S.orders.find(x=>x.id===id));const rest=owed(o);const amt=one?Math.min(A,rest):rest;o.pays=o.pays||[];o.pays.push({d,amt,m,note:n,by:u.name,photo:PAYP||''});
+  ids.forEach(id=>{const o=cp(S.orders.find(x=>x.id===id));const rest=owed(o);const amt=one?Math.min(A,rest):rest;o.pays=o.pays||[];o.pays.push({d,amt,m,note:n,by:u.name,photo:PAYP[0]||'',photos:[...PAYP]});
     if(paidAmt(o)>=orderTotal(o,true)-1){o.paid=true;o.paidAt=d;o.payM=m;o.payNote=n;o.paidBy=u.name}put('o',o)});
-  closeSheet();PAY={};PAYP='';commit('Đã ghi nhận thanh toán')}
+  closeSheet();PAY={};PAYP=[];commit('Đã ghi nhận thanh toán')}
 function unpay(id){const o=cp(S.orders.find(x=>x.id===id));o.paid=false;delete o.paidAt;if(o.pays&&o.pays.length)o.pays.pop();put('o',o);commit('Đã bỏ lần thanh toán gần nhất')}
 
 /* ---------- CÔNG NỢ ---------- */
