@@ -664,6 +664,9 @@ input[type=date].inp::-webkit-datetime-edit{padding:0;line-height:40px}
 .stp .done span{background:var(--ok);color:#fff}.stp .cur span{background:var(--honey);color:#fff;box-shadow:0 0 0 4px rgba(201,139,43,.2)}.stp .part span{background:var(--honey);color:#fff}.stp .bad span{background:var(--bad);color:#fff}
 .stp b{display:block;font-weight:600;padding:0 2px}.stp .done b{color:var(--ok)}.stp .cur b,.stp .part b{color:#7A5410}.stp .bad b{color:var(--bad)}
 .chips.g4 .chip{font-size:11.5px;padding:0 2px;gap:3px}.chips.g4 .chip i{padding:0 4px;font-size:10.5px}
+.stat:nth-child(5){background:#EDE7F6}.stat:nth-child(6){background:#F6EFD9}
+.nxt{margin-bottom:8px;overflow:hidden}.nxt>summary{display:flex;align-items:center;gap:8px;padding:12px 14px;list-style:none;cursor:pointer}.nxt>summary::-webkit-details-marker{display:none}.nxt[open]>summary .chev{transform:rotate(90deg)}
+.nxtb{font-size:13px}.nxtb th,.nxtb td{padding:7px 6px}.nxtb td:first-child{max-width:120px}.nxtb tbody tr{cursor:pointer}.nxtb tfoot td{font-weight:700;background:var(--bg2,#F7F1E8)}
 </style>
 </head>
 <body>
@@ -812,10 +815,11 @@ const paidAmt=o=>o.paid?orderTotal(o,true):(o.pays||[]).reduce((s,p)=>s+(+p.amt|
 const owed=o=>Math.max(0,orderTotal(o,true)-paidAmt(o));
 /* danh sách NCC của một mặt hàng: NCC chính + các NCC khác (mã cách nhau bởi dấu phẩy) */
 const supsOf=it=>[...new Set([it.sup,...String(it.sup2||'').split(/[,;\s]+/)].filter(x=>x&&S.sups.some(s=>s.id===x)))];
+function lastBuy(id,sid){let r=null;S.orders.forEach(o=>{if(!o.recvAt||o.sup!==sid)return;o.lines.forEach(l=>{if(l.it===id&&l.p&&(!r||o.recvAt>=r.d))r={p:l.p,d:o.recvAt}})});return r}
 function priceAt(id,sid){let p=0,d='';S.orders.forEach(o=>{if(!o.recvAt||o.sup!==sid)return;o.lines.forEach(l=>{if(l.it===id&&l.p&&o.recvAt>=d){d=o.recvAt;p=l.p}})});const it=item(id);return p||(sid===it.sup?(it.price||lastPrice(id)):0)}
 function lastPrice(id,before){let p=0,d='';S.orders.forEach(o=>{if(!o.recvAt||(before&&o.recvAt>before))return;o.lines.forEach(l=>{if(l.it===id&&l.p&&o.recvAt>=d){d=o.recvAt;p=l.p}})});return p||item(id).price||0}
 const PAYM=['Chuyển khoản công ty','Chuyển khoản cá nhân','Tiền mặt'];
-const ST={cho_duyet:['Chờ duyệt','p-warn'],da_duyet:['Chờ giao','p-info'],da_nhan:['Chờ điền giá','p-honey'],hoan_tat:['Đã nhận đủ','p-ok'],tu_choi:['Từ chối','p-bad']};
+const ST={cho_duyet:['Chờ duyệt','p-warn'],da_duyet:['Chờ giao','p-info'],da_nhan:['Chờ giá','p-honey'],hoan_tat:['Đã nhận đủ','p-ok'],tu_choi:['Từ chối','p-bad']};
 const isDue=o=>!o.paid&&o.recvAt&&o.due&&o.due<TODAY;
 function nextCode(prefix,arr){const p=prefix+TODAY.slice(2).replace(/-/g,'').slice(2)+'-';let n=1;arr.forEach(x=>{if((x.code||'').startsWith(p)){const k=+x.code.slice(p.length);if(k>=n)n=k+1}});return p+String(n).padStart(2,'0')}
 
@@ -1141,11 +1145,14 @@ V.home=()=>{
     const low=[];ACT().forEach(it=>CN.forEach(k=>{if(lvl(it,k,stock(k,it.id))==='bad')low.push([it,k])}));
     const rep=reportFor(TODAY.slice(0,7));const ap=S.orders.filter(o=>o.recvAt&&!o.paid).reduce((s,o)=>s+owed(o),0);const over=S.orders.filter(isDue).reduce((s,o)=>s+owed(o),0);
     const pv=rep.prev?rep.prev.perDay:0;const ch=pv?(rep.perDay-pv)/pv:0;
+    const cv=ACT().reduce((t,it)=>t+stockAll(it.id)*((rep.items[it.id]&&rep.items[it.id].avg)||lastPrice(it.id)),0);const zs=Object.values(rep.sups);const buy=zs.reduce((t,z)=>t+z.buy,0),nb=zs.reduce((t,z)=>t+z.n,0);const wg=S.orders.filter(o=>o.st==='da_nhan');const mT='T'+(+TODAY.slice(5,7));
     h+=`<div class="card stats">
-      ${statC('Chi phí bao bì T'+(+TODAY.slice(5,7)),fmk(rep.uv+rep.hv),`${fmk(rep.perDay)}/ngày${pv?` · <span class="${ch>0?'up':'dn'}">${ch>0?'▲':'▼'} ${Math.abs(ch*100).toFixed(0)}% so tháng trước</span>`:''}`,"go('baocao')")}
-      ${statC('Giá trị tồn',fmk(rep.cv),rep.doi?`đủ dùng khoảng ${Math.round(rep.doi)} ngày`:'',"go('ton')")}
+      ${statC('Chi phí bao bì sử dụng '+mT,fmk(rep.uv+rep.hv),`${fmk(rep.perDay)}/ngày${pv?` · <span class="${ch>0?'up':'dn'}">${ch>0?'▲':'▼'} ${Math.abs(ch*100).toFixed(0)}% so tháng trước</span>`:''}`,"go('baocao')")}
+      ${statC('Giá trị tồn',fmk(cv),rep.perDay?`đủ dùng khoảng ${Math.round(cv/rep.perDay)} ngày`:'',"TF.k='';go('ton')")}
+      ${statC('Giá trị mua vào '+mT+' (gồm VAT)',fmk(buy),nb+' đơn đã nhận',"go('baocao')")}
       ${statC('Công nợ phải trả',fmk(ap),over?`<span class="up">${fmk(over)} quá hạn</span>`:'không có khoản quá hạn',"go('congno')")}
-      ${statC('Sắp hết',low.length+' dòng','dưới ngưỡng ở chi nhánh',"DN={sel:{}};go('denghi')")}</div>`;
+      ${statC('Sắp hết',low.length+' dòng','dưới ngưỡng ở chi nhánh',"DN={sel:{}};go('denghi')")}
+      ${statC('Chờ giá',wg.length+' đơn',wg.length?'hàng đã về, chưa điền giá':'không có đơn nào',"go('don','da_nhan')")}</div>`;
     const todo=[];
     const hc=S.trans.filter(t=>t.type==='HUY'&&t.st==='cho_duyet');if(hc.length)todo.push(['alert',`${hc.length} phiếu xuất huỷ chờ duyệt`,hc.map(t=>KHO[t.from]+' '+t.code).join(', '),"go('lichsu','huy')"]);const newReq=S.reqs.filter(x=>x.st==='moi'&&x.type!=='mokk');const mk=S.reqs.filter(x=>x.type==='mokk'&&x.st==='moi'&&x.d===TODAY);if(mk.length)todo.push(['cal',`${mk.length} chi nhánh xin mở kiểm kê`,mk.map(x=>KHO[x.kho]+': '+(x.note||'')).join('; '),"go('mokk')"]);if(newReq.length)todo.push(['send',`${newReq.length} đề xuất mới từ chi nhánh`,newReq.map(x=>KHO[x.kho]+' '+dd(x.d)).join(', '),"go('dexuat')"]);
     const la=S.orders.filter(o=>o.st==='cho_duyet'&&o.ldNote);if(la.length&&r==='KT')todo.push(['crown',`${la.length} đơn lãnh đạo yêu cầu sửa`,la.map(o=>o.code+': '+o.ldNote).join('; '),la.length===1?`go('donCT','${la[0].id}')`:"go('don','cho_duyet')"]);
@@ -1206,15 +1213,15 @@ function renderList(){
   const u=me();const bh=u.role==='BH';const k=bh?u.kho:TF.k;const el=$('#tl');if(!el)return;
   const q=TF.q.toLowerCase();let its=ACT().filter(it=>!q||it.name.toLowerCase().includes(q));
   if(TF.lv)its=its.filter(it=>lvOf(it,k)===TF.lv);
-  const groups=[...new Set(its.map(i=>i.group))];let val=0;
+  const groups=[...new Set(its.map(i=>i.group))];let val=0;const RP=bh?null:reportFor(TODAY.slice(0,7));const uP=id=>(RP&&RP.items[id]&&RP.items[id].avg)||lastPrice(id);
   const body=groups.map(g=>{const gi=its.filter(i=>i.group===g);
     const rows=gi.map(it=>{
-      if(k)return itemRow(it,k);
-      const qs=['TONG','DVN','TC'].map(kk=>stock(kk,it.id));const v=qs.reduce((s,x)=>s+x,0)*lastPrice(it.id);val+=v;
+      if(k){if(!bh)val+=stock(k,it.id)*uP(it.id);return itemRow(it,k)}
+      const qs=['TONG','DVN','TC'].map(kk=>stock(kk,it.id));const v=qs.reduce((s,x)=>s+x,0)*uP(it.id);val+=v;
       const w=lvOf(it,'');
       return `<button class="itm li" onclick="go('item','${it.id}')">${thumb(it,40)}<div class="nmc"><div class="t">${esc(it.name)}</div><div class="s"><span class="dot d-${w}"></span> ${esc(it.unit)} · ${fmk(v)}</div></div><div class="q3 num">${qs.map((x,i)=>{const bad=i&&lvl(it,['TONG','DVN','TC'][i],x)==='bad';return `<span style="${bad?'color:var(--bad);font-weight:600':''}">${fq(x)}</span>`}).join('')}</div></button>`}).join('');
     return `<div class="grp"><span>${esc(g)}</span><span>${gi.length} món</span></div>${!k?`<div class="itm" style="padding-top:6px;padding-bottom:6px"><div class="nmc"></div><div class="q3"><span class="hd">Tổng</span><span class="hd">ĐVN</span><span class="hd">Trại Cá</span></div></div>`:''}<div class="list">${rows}</div>`}).join('');
-  el.innerHTML=`<div class="card" style="overflow:hidden">${body||'<div class="empty">Không có mặt hàng phù hợp</div>'}</div>${!k?`<div class="xs mut" style="padding:8px 2px">Giá trị tính theo giá mua gần nhất. Tổng giá trị đang lọc: <b>${fm(val)}</b></div>`:''}`;
+  el.innerHTML=`${bh?'':`<div class="card pad" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="grow"><div class="xs mut">Giá trị tồn · ${k?KHO_FULL[k]||KHO[k]:'cả 3 kho'}${TF.lv||q?' · đang lọc':''}</div><div class="xs mut">theo giá bình quân tháng ${+TODAY.slice(5,7)}, chưa VAT</div></div><b class="num" style="font-size:20px">${fm(val)}</b></div>`}<div class="card" style="overflow:hidden">${body||'<div class="empty">Không có mặt hàng phù hợp</div>'}</div>`;
 }
 /* Nhập, dùng trong một khoảng ngày cho một nhóm kho (bỏ qua chuyển nội bộ trong nhóm) */
 function flowK(id,K,a,b){let o=0,i=0,u=0;for(const l of LED()){if(l.it!==id)continue;const ti=K.includes(l.to),fi=K.includes(l.from);if(ti===fi)continue;const s=ti?l.q:-l.q;if(l.d<a||(l.t==='DK'&&l.d===a))o+=s;else if(l.d<=b){if(s>0)i+=s;else u-=s}}return{open:r2(o),in:r2(i),out:r2(u),close:r2(o+i-u)}}
@@ -1225,7 +1232,7 @@ V.item=id=>{
   let h=hdr(esc(it.name))+`<div class="wrap">`;
   h+=`<div class="card hero-img">${it.img?`<img src="${esc(it.img)}" alt="${esc(it.name)}">`:thumb(it,96)}${r!=='BH'?`<button class="btn sm" onclick="itemPhoto('${id}')">${I('cam')}${it.img?'Đổi ảnh':'Thêm ảnh'}</button>`:''}</div>`;
   h+=`<div class="card list">${['TONG','DVN','TC'].filter(k=>r!=='BH'||k===u.kho).map(k=>{const q=stock(k,id);const l=lvl(it,k,q);const lc=k!=='TONG'?lastCountOf(k,id):null;return `<div class="itm"><span class="dot d-${l==='neu'?'ok':l}"></span><div class="nmc"><div class="t">${KHO_FULL[k]}</div><div class="s">${k==='TONG'?'':'Ngưỡng '+fq((it.min||{})[k]||0)+' · dùng TB '+fq(rateOf(it,k)*7)+' '+U(it)+'/tuần'}</div>${lc?`<div class="s">Kiểm gần nhất ${ddw(lc.c.d)} · ${esc(lc.c.by)} đếm ${fq(lc.l.cnt)} ${U(it)}</div>`:''}</div><div class="qty num"><b>${fq(q)} ${U(it)}</b><span>${estQ(it,q)}</span></div></div>`}).join('')}</div>`;
-  h+=`<div class="card pad sm" style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px"><span class="mut">Mã</span><span>${esc(it.id)}</span>${it.alias?`<span class="mut">Tên gọi khác</span><span>${esc(it.alias)}</span>`:''}${pairOf(id)?`<span class="mut">Đi kèm</span><span>${esc(item(pairOf(id)).name)}</span>`:''}<span class="mut">Nhóm</span><span>${esc(it.group)}</span><span class="mut">Đơn vị</span><span>${esc(it.unit)}${it.alt?' '+convTxt(it):''}</span><span class="mut">Nhà cung cấp</span><span>${esc(sup(it.sup).name)} <span class="mut">(chính)</span>${supsOf(it).filter(x=>x!==it.sup).map(x=>`<br>${esc(sup(x).name)} <span class="mut">(nguồn khác)</span>`).join('')}</span>${r!=='BH'?`<span class="mut">Giá gần nhất</span><span>${fm(lastPrice(id))} / ${U(it)}</span>`:''}</div>`;
+  h+=`<div class="card pad sm" style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px"><span class="mut">Mã</span><span>${esc(it.id)}</span>${it.alias?`<span class="mut">Tên gọi khác</span><span>${esc(it.alias)}</span>`:''}${pairOf(id)?`<span class="mut">Đi kèm</span><span>${esc(item(pairOf(id)).name)}</span>`:''}<span class="mut">Nhóm</span><span>${esc(it.group)}</span><span class="mut">Đơn vị</span><span>${esc(it.unit)}${it.alt?' '+convTxt(it):''}</span><span class="mut">Nhà cung cấp</span><span>${esc(sup(it.sup).name)} <span class="mut">(chính)</span>${supsOf(it).filter(x=>x!==it.sup).map(x=>`<br>${esc(sup(x).name)} <span class="mut">(nguồn khác)</span>`).join('')}</span>${r!=='BH'?`<span class="mut">Giá tham khảo</span><span>${it.price?fm(it.price)+' / '+U(it)+' <span class="xs mut">chưa VAT</span>':'<span class="mut">chưa có</span>'}</span><span class="mut">Giá mua gần nhất</span><span>${supsOf(it).map(sid=>{const x=lastBuy(id,sid);return `${esc(sup(sid).name)}: ${x?`<b>${fm(x.p)}</b> <span class="xs mut">${dd(x.d)}</span>`:'<span class="mut">chưa mua</span>'}`}).join('<br>')}</span>`:''}</div>`;
   const K=r==='BH'?[u.kho]:['TONG','DVN','TC'];const m1=TODAY.slice(0,8)+'01';const m0=add(m1,-1).slice(0,8)+'01';
   const A=flowK(id,K,m0,add(m1,-1)),B=flowK(id,K,m1,TODAY);const mn=s=>'T'+(+s.slice(5,7));
   h+=`<div class="sec">Tổng quan theo tháng${r==='BH'?'':' · cả 3 kho'}</div><div class="card tscroll"><table class="tbl mo"><thead><tr><th></th><th class="r">${mn(m0)}</th><th class="r">${mn(m1)} (đến ${dd(TODAY)})</th></tr></thead><tbody>
@@ -1540,7 +1547,7 @@ function wkGrp(list,df,rf,open){const wk=d=>{const x=pd(d);const w=(x.getUTCDay(
 V.don=a=>{
   if(a)DF=a;const r=role();const u=me();const bh=r==='BH';const from=FROM2();const dt=o=>o.recvAt||o.at;
   let os=[...S.orders].filter(o=>!bh||(o.kho===u.kho&&dt(o)>=from)).sort((x,y)=>(dt(y)+y.code).localeCompare(dt(x)+x.code));
-  const F=bh?[['','Tất cả'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['nhan','Đã nhận'],['off','Ngoài đơn']]:[['','Tất cả'],['off','Ngoài đơn'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['da_nhan','Chờ điền giá'],['unpaid','Chưa TT'],['hoan_tat','Đã xong']];
+  const F=bh?[['','Tất cả'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['nhan','Đã nhận'],['off','Ngoài đơn']]:[['','Tất cả'],['off','Ngoài đơn'],['cho_duyet','Chờ duyệt'],['da_duyet','Chờ giao'],['da_nhan','Chờ giá'],['unpaid','Chưa TT'],['hoan_tat','Đã xong']];
   if(!F.some(f=>f[0]===DF))DF='';
   if(!bh&&DKH)os=os.filter(o=>o.kho===DKH);
   const flt=(o,f)=>!f||(f==='unpaid'?o.recvAt&&!o.paid:f==='off'?o.offPlan:f==='nhan'?o.recvAt&&!o.offPlan:o.st===f);
@@ -1980,7 +1987,7 @@ V.loidn=()=>{const es=[...S.errs].sort((a,b)=>b.at-a.at).slice(0,50);const G={'B
 function errDone(id){const e={...S.errs.find(x=>x.id===id),done:true};put('e',e);commit()}
 
 /* ---------- BÁO CÁO ---------- */
-function monthRange(m){const a=m+'-01';const n=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0));let b=ds(n);if(b>=TODAY)b=add(TODAY,-1);if(b<a)b=a;return[a,b]}
+function monthRange(m){const a=m+'-01';const n=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0));let b=ds(n);if(b>TODAY)b=TODAY;if(b<a)b=a;return[a,b]}
 function monthsAll(){const L=LED();let m0=L.length?L[0].d.slice(0,7):TODAY.slice(0,7);const out=[];let m=m0;while(m<=TODAY.slice(0,7)){out.push(m);const y=+m.slice(0,4),mo=+m.slice(5,7);m=mo===12?`${y+1}-01`:`${y}-${String(mo+1).padStart(2,'0')}`}return out}
 const _rep={};
 function reportFor(m){
@@ -2045,32 +2052,34 @@ V.baocao=()=>{
   const R=reportFor(RM);const P=R.prev;const cur=RM===TODAY.slice(0,7);
   const pa=P?P.a:'',pb=P?(cur?[add(P.a,R.days-1),P.b].sort()[0]:P.b):'';const PS=P?spanVal(pa,pb,P):null;const pm=P?'T'+(+P.m.slice(5,7)):'';
   const same=P?(cur?`cùng kỳ ${pm} (${dd(pa)}–${dd(pb)})`:`so ${pm}`):'';
-  h+=`<div class="sm mut">Kỳ ${ddy(R.a)} – ${ddy(R.b)}${cur?' (đến hôm qua)':''} · giá bình quân gia quyền</div>`;
+  h+=`<div class="sm mut">Kỳ ${ddy(R.a)} – ${ddy(R.b)}${cur?' (đến hôm nay)':''} · giá bình quân gia quyền</div>`;
   h+=`<div class="sec">1. Chỉ số chính</div><div class="kp6">
-   ${kp('or','chart','Chi phí vật tư đã dùng',fmk(R.uv+R.hv),P?cmpTx(R.uv+R.hv,PS.used,same,true):'')}
+   ${kp('or','chart','Chi phí bao bì sử dụng',fmk(R.uv+R.hv),P?cmpTx(R.uv+R.hv,PS.used,same,true):'')}
    ${kp('bl','cal','Bình quân mỗi ngày',fmk(R.perDay),P?cmpTx(R.perDay,P.perDay,'so TB/ngày '+pm,true):'')}
-   ${kp('gr','cart','Mua vào trong kỳ',fmk(R.pv),P?cmpTx(R.pv,PS.buy,same):'')}
-   ${kp('pu','box','Tồn cuối kỳ',fmk(R.cv),(P?cmpTx(R.cv,P.cv,'so cuối '+pm):'')+(R.doi?`<br><span class="mut">đủ dùng ≈ ${Math.round(R.doi)} ngày</span>`:''))}
+   ${kp('gr','cart','Giá trị mua vào (chưa VAT)',fmk(R.pv),P?cmpTx(R.pv,PS.buy,same):'')}
+   ${kp('pu','box','Giá trị tồn cuối kỳ',fmk(R.cv),(P?cmpTx(R.cv,P.cv,'so cuối '+pm):'')+(R.doi?`<br><span class="mut">đủ dùng ≈ ${Math.round(R.doi)} ngày</span>`:''))}
    ${kp('pk','wallet','Công nợ cuối kỳ',fmk(R.ap),(P?cmpTx(R.ap,P.ap,'so cuối '+pm,true):'')+(R.apOver?`<br><span style="color:var(--bad)">${fmk(R.apOver)} quá hạn</span>`:''))}
    ${kp('te','alert','Thừa khi kiểm kê',fmk(R.tv),P?cmpTx(R.tv,PS.thua,same,true):'')}</div>
    <div class="xs mut" style="padding:0 2px">${cur?`Tháng đang chạy nên chi phí, mua, thừa được so với <b>cùng số ngày đầu ${pm}</b>; bình quân ngày so với bình quân cả ${pm}; tồn và công nợ so với cuối ${pm}.`:`So với cả tháng ${pm}.`} ▲ là tăng, ▼ là giảm. Màu <b style="color:var(--bad)">đỏ</b> nghĩa là thay đổi bất lợi (chi phí, nợ, hàng thừa tăng), màu <b style="color:var(--ok)">xanh</b> là có lợi. Mọi giá trị kho và chi phí tính theo <b>giá chưa VAT</b> (VAT đầu vào được khấu trừ, không phải chi phí). “Mua vào” là tiền hàng nhận về trong kỳ, khác với “đã dùng”.</div>`;
   const grp={};Object.values(R.items).forEach(x=>{const g=x.it.group;grp[g]=grp[g]||{ov:0,pv:0,tv:0,uv:0,hv:0,cv:0};['ov','pv','tv','uv','hv','cv'].forEach(f=>grp[g][f]+=x[f])});
   h+=`<div class="sec">2. Cân đối nhập – xuất – tồn (giá trị)</div><div class="card tscroll"><table class="tbl num"><thead><tr><th>Nhóm</th><th class="r">Tồn đầu</th><th class="r">Mua</th><th class="r">Đã dùng</th><th class="r">Tồn cuối</th></tr></thead><tbody>${Object.entries(grp).map(([g,x])=>`<tr><td>${esc(g)}</td><td class="r">${fmk(x.ov)}</td><td class="r">${fmk(x.pv+x.tv)}</td><td class="r">${fmk(x.uv+x.hv)}</td><td class="r">${fmk(x.cv)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="r">${fmk(R.ov)}</td><td class="r">${fmk(R.pv+R.tv)}</td><td class="r">${fmk(R.uv+R.hv)}</td><td class="r">${fmk(R.cv)}</td></tr></tfoot></table>
    <div class="note" style="padding-top:10px">Tồn đầu ${fm(R.ov)} + Mua ${fm(R.pv)} + Thừa kiểm kê ${fm(R.tv)} − Đã dùng ${fm(R.uv)} − Huỷ ${fm(R.hv)} = Tồn cuối <b>${fm(R.cv)}</b>. Chi phí tháng chỉ tính phần đã dùng, không tính toàn bộ tiền mua. Tất cả theo giá chưa VAT.</div></div>`;
+  {const its=Object.values(R.items).filter(x=>x.oq||x.pq||x.tq||x.uq||x.hq||x.cq);const gs=[...new Set(its.map(x=>x.it.group))];const c=(v,q,u,cl)=>`<td class="r"><span${cl?` style="color:${cl}"`:''}>${v?fmk(v):'—'}</span>${q?`<div class="xs mut">${fq(q)} ${esc(u)}</div>`:''}</td>`;
+   h+=`<div class="sec">3. Nhập – xuất – tồn từng mặt hàng</div><div class="xs mut" style="padding:0 2px 6px">Cả 3 kho, giá trị chưa VAT theo giá bình quân. Số nhỏ là số lượng. Bấm vào nhóm để mở.</div>${gs.map(g=>{const L=its.filter(x=>x.it.group===g);const t=f=>L.reduce((s,x)=>s+x[f],0);return `<details class="card nxt"><summary><b class="grow">${esc(g)}</b><span class="xs mut">${L.length} món · tồn cuối <b>${fmk(t('cv'))}</b></span>${I('chev','chev')}</summary><div class="tscroll"><table class="tbl num nxtb"><thead><tr><th>Mặt hàng</th><th class="r">Tồn đầu</th><th class="r">Nhập</th><th class="r">Xuất</th><th class="r">Tồn cuối</th></tr></thead><tbody>${L.map(x=>`<tr onclick="go('item','${x.it.id}')"><td>${esc(x.it.name)}<div class="xs mut">BQ ${fq(Math.round(x.avg))}/${esc(x.it.unit.toLowerCase())}</div></td>${c(x.ov,x.oq,x.it.unit)}${c(x.pv+x.tv,x.pq+x.tq,x.it.unit,'var(--ok)')}${c(x.uv+x.hv,x.uq+x.hq,x.it.unit,'var(--bad)')}${c(x.cv,x.cq,x.it.unit)}</tr>`).join('')}</tbody><tfoot><tr><td>Cộng</td><td class="r">${fmk(t('ov'))}</td><td class="r">${fmk(t('pv')+t('tv'))}</td><td class="r">${fmk(t('uv')+t('hv'))}</td><td class="r">${fmk(t('cv'))}</td></tr></tfoot></table></div></details>`}).join('')}`}
   const mx=Math.max(R.kho.DVN,R.kho.TC,1);
-  h+=`<div class="sec">3. Chi phí theo chi nhánh (đưa vào P&L từng điểm bán)</div><div class="card"><div class="bars">${CN.map(k=>`<div class="rw"><span>${KHO[k]}</span><div class="bar"><i style="width:${R.kho[k]/mx*100}%"></i></div><b class="r num">${fmk(R.kho[k])}</b></div>`).join('')}</div>
+  h+=`<div class="sec">4. Chi phí theo chi nhánh (đưa vào P&L từng điểm bán)</div><div class="card"><div class="bars">${CN.map(k=>`<div class="rw"><span>${KHO[k]}</span><div class="bar"><i style="width:${R.kho[k]/mx*100}%"></i></div><b class="r num">${fmk(R.kho[k])}</b></div>`).join('')}</div>
    ${CN.map(k=>wkChart(R,k)).join('')}<div class="wlg"><span><i class="b1"></i>Nhận về chi nhánh (mua giao thẳng, xuất kho tổng, điều chuyển)</span><span><i class="b2"></i>Đã dùng (theo kiểm kê) và huỷ</span></div></div>`;
   const top=Object.values(R.items).filter(x=>x.uv>0).sort((a,b)=>b.uv-a.uv).slice(0,10);let cum=0;
-  h+=`<div class="sec">4. 10 mặt hàng tốn chi phí nhất</div><div class="card tscroll tall"><table class="tbl"><thead><tr><th>#</th><th>Mặt hàng</th><th class="r">SL dùng</th><th class="r">Giá trị</th><th class="r">Tỷ trọng</th><th class="r">Cộng dồn</th></tr></thead><tbody>${top.map((x,i)=>{cum+=x.uv;return `<tr><td class="mut">${i+1}</td><td>${esc(x.it.name)}</td><td class="r num">${fq(x.uq)} ${esc(x.it.unit).toLowerCase()}</td><td class="r num">${fmk(x.uv)}</td><td class="r num">${(x.uv/(R.uv||1)*100).toFixed(0)}%</td><td class="r num">${(cum/(R.uv||1)*100).toFixed(0)}%</td></tr>`}).join('')}</tbody></table><div class="note" style="padding-top:8px">Tỷ trọng là phần của món đó trong tổng chi phí đã dùng. Cộng dồn là tỷ trọng cộng từ món số 1 đến món đó: ${top.length} món này chiếm ${(cum/(R.uv||1)*100).toFixed(0)}% chi phí, nên kiểm soát giá và hao hụt tập trung vào nhóm này là hiệu quả nhất.</div></div>`;
-  h+=`<div class="sec">5. Mua theo nhà cung cấp & công nợ</div><div class="card tscroll tall"><table class="tbl num"><thead><tr><th>Nhà cung cấp</th><th class="r">Mua kỳ này (gồm VAT)</th><th class="r">Còn nợ</th><th class="r">Quá hạn</th></tr></thead><tbody>${Object.values(R.sups).filter(z=>z.buy||z.open).map(z=>`<tr><td>${esc(z.s.name)}</td><td class="r">${fmk(z.buy)}</td><td class="r">${fmk(z.open)}</td><td class="r" style="${z.over?'color:var(--bad);font-weight:600':''}">${z.over?fmk(z.over):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="r">${fmk(Object.values(R.sups).reduce((s,z)=>s+z.buy,0))}</td><td class="r">${fmk(R.ap)}</td><td class="r">${fmk(R.apOver)}</td></tr></tfoot></table></div>`;
-  h+=`<div class="sec">6. Biến động giá mua (từ ${CFG().up}%)</div><div class="card list">${R.price.length?R.price.map(p=>`<div class="itm">${thumb(p.it,36)}<div class="nmc"><div class="t">${esc(p.it.name)}</div><div class="s">${esc(sup(p.it.sup).name)} · giá tham khảo ${fq(p.base)} → mua gần nhất ${fq(p.lp)}</div></div><span class="pill ${p.ch>0?'p-bad':'p-ok'}">${p.ch>0?'▲':'▼'} ${Math.abs(p.ch*100).toFixed(0)}%</span></div>`).join(''):'<div class="empty">Không có mặt hàng thay đổi giá đáng kể</div>'}</div>`;
+  h+=`<div class="sec">5. 10 mặt hàng tốn chi phí nhất</div><div class="card tscroll tall"><table class="tbl"><thead><tr><th>#</th><th>Mặt hàng</th><th class="r">SL dùng</th><th class="r">Giá trị</th><th class="r">Tỷ trọng</th><th class="r">Cộng dồn</th></tr></thead><tbody>${top.map((x,i)=>{cum+=x.uv;return `<tr><td class="mut">${i+1}</td><td>${esc(x.it.name)}</td><td class="r num">${fq(x.uq)} ${esc(x.it.unit).toLowerCase()}</td><td class="r num">${fmk(x.uv)}</td><td class="r num">${(x.uv/(R.uv||1)*100).toFixed(0)}%</td><td class="r num">${(cum/(R.uv||1)*100).toFixed(0)}%</td></tr>`}).join('')}</tbody></table><div class="note" style="padding-top:8px">Tỷ trọng là phần của món đó trong tổng chi phí đã dùng. Cộng dồn là tỷ trọng cộng từ món số 1 đến món đó: ${top.length} món này chiếm ${(cum/(R.uv||1)*100).toFixed(0)}% chi phí, nên kiểm soát giá và hao hụt tập trung vào nhóm này là hiệu quả nhất.</div></div>`;
+  h+=`<div class="sec">6. Mua theo nhà cung cấp & công nợ</div><div class="card tscroll tall"><table class="tbl num"><thead><tr><th>Nhà cung cấp</th><th class="r">Mua kỳ này (gồm VAT)</th><th class="r">Còn nợ</th><th class="r">Quá hạn</th></tr></thead><tbody>${Object.values(R.sups).filter(z=>z.buy||z.open).map(z=>`<tr><td>${esc(z.s.name)}</td><td class="r">${fmk(z.buy)}</td><td class="r">${fmk(z.open)}</td><td class="r" style="${z.over?'color:var(--bad);font-weight:600':''}">${z.over?fmk(z.over):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="r">${fmk(Object.values(R.sups).reduce((s,z)=>s+z.buy,0))}</td><td class="r">${fmk(R.ap)}</td><td class="r">${fmk(R.apOver)}</td></tr></tfoot></table></div>`;
+  h+=`<div class="sec">7. Biến động giá mua (từ ${CFG().up}%)</div><div class="card list">${R.price.length?R.price.map(p=>`<div class="itm">${thumb(p.it,36)}<div class="nmc"><div class="t">${esc(p.it.name)}</div><div class="s">${esc(sup(p.it.sup).name)} · giá tham khảo ${fq(p.base)} → mua gần nhất ${fq(p.lp)}</div></div><span class="pill ${p.ch>0?'p-bad':'p-ok'}">${p.ch>0?'▲':'▼'} ${Math.abs(p.ch*100).toFixed(0)}%</span></div>`).join(''):'<div class="empty">Không có mặt hàng thay đổi giá đáng kể</div>'}</div>`;
   const offV=R.off.reduce((s,o)=>s+orderTotal(o,true),0);
-  h+=`<div class="sec">7. Kiểm soát quy trình</div><div class="card list">
+  h+=`<div class="sec">8. Kiểm soát quy trình</div><div class="card list">
    ${ctl(R.off.length?'warn':'ok',`Nhập ngoài đơn: ${R.off.length} lần`,R.off.length?`${fmk(offV)} · ${R.off.map(o=>KHO[o.kho]+' '+dd(o.recvAt)).join(', ')}`:'Mọi lần nhập đều có đơn duyệt')}
    ${ctl(R.dev.length?'warn':'ok',`Giao lệch so với đặt: ${R.dev.length} đơn`,R.dev.map(o=>o.code).join(', ')||'Không có')}
    ${ctl(R.thua.length?'bad':'ok',`Đếm thừa so với sổ: ${R.thua.length} dòng`,R.thua.length?R.thua.slice(0,4).map(t=>item(t.it).name+' ('+KHO[t.kho]+' '+dd(t.d)+')').join(', '):'Sổ khớp thực tế')}
    ${CN.map(k=>ctl(R.done[k]>=R.exp[k]?'ok':'warn',`Kiểm kê đúng lịch ${KHO[k]}: ${R.done[k]}/${R.exp[k]} buổi`,R.done[k]>=R.exp[k]?'Đủ các buổi theo lịch':'Thiếu '+(R.exp[k]-R.done[k])+' buổi')).join('')}</div>`;
-  if(role()!=='LD')h+=`<div class="sec">8. Gợi ý hạch toán cuối kỳ</div><div class="card tscroll"><table class="tbl num"><thead><tr><th>Nội dung</th><th>Nợ</th><th>Có</th><th class="r">Số tiền</th></tr></thead><tbody>
+  if(role()!=='LD')h+=`<div class="sec">9. Gợi ý hạch toán cuối kỳ</div><div class="card tscroll"><table class="tbl num"><thead><tr><th>Nội dung</th><th>Nợ</th><th>Có</th><th class="r">Số tiền</th></tr></thead><tbody>
    <tr><td>Mua vật tư bao bì</td><td>152</td><td>331 / 111</td><td class="r">${fm(R.pv)}</td></tr>
    ${CN.map(k=>`<tr><td>Chi phí bao bì ${KHO[k]}</td><td>6421</td><td>152</td><td class="r">${fm(R.kho[k])}</td></tr>`).join('')}
    <tr><td>Thừa khi kiểm kê</td><td>152</td><td>3381</td><td class="r">${fm(R.tv)}</td></tr>
