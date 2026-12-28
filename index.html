@@ -558,8 +558,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lbt{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;color:#fff;font-size:13px}
 .lbt button,.lbt a{color:#fff;background:rgba(255,255,255,.12);border-radius:10px;min-width:38px;height:36px;padding:0 10px;display:grid;place-items:center;font-size:15px;font-weight:600;text-decoration:none}
 .lbt a{font-size:13px}
-.lbb{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;touch-action:pinch-zoom pan-x pan-y;-webkit-overflow-scrolling:touch}
-.lbb img{max-width:none;margin:auto;display:block}
+.lbb{flex:1;min-height:0;overflow:auto;display:block;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;position:relative}
+.lbb img{max-width:none!important;flex:none;display:block;margin:0 auto;-webkit-user-select:none;user-select:none}
+.lbb::before{content:'';display:block;height:calc(50% - 30vw)}
 .lbn{position:absolute;top:50%;width:44px;height:64px;margin-top:-32px;background:rgba(255,255,255,.12);color:#fff;font-size:30px;border-radius:12px}
 .lbn.l{left:6px}.lbn.r{right:6px}
 /* ô kế toán cần điền giá: nền vàng nhạt, viền vàng */
@@ -855,9 +856,18 @@ function phOpen(l,i){LB={l,i,z:1};lbPaint()}
 function lbClose(){const e=document.getElementById('lbx');if(e)e.remove()}
 function lbPaint(){const u=LB.l[LB.i];const n=LB.l.length;let box=document.getElementById('lbx');if(!box){box=document.createElement('div');box.id='lbx';document.body.appendChild(box)}
   box.innerHTML=`<div class="lb"><div class="lbt"><span>${LB.i+1}/${n}</span><span class="grow"></span><button onclick="lbZ(-1)" aria-label="Thu nhỏ">−</button><button onclick="lbZ(0)">${Math.round(LB.z*100)}%</button><button onclick="lbZ(1)" aria-label="Phóng to">+</button><a href="${esc(dlUrl(u))}" ${u.startsWith('data:')?'download="anh-chung-tu.jpg"':'target="_blank" rel="noopener"'}>Tải về</a><button onclick="lbClose()" aria-label="Đóng">${I('x')}</button></div>
-  <div class="lbb" ondblclick="lbZ(LB.z>1?0:1)"><img src="${esc(u)}" style="width:${LB.z*100}%" alt=""></div>
+  <div class="lbb" id="lbb"><img id="lbi" src="${esc(u)}" style="width:${LB.z*100}%" alt="" draggable="false"></div>
   ${n>1?`<button class="lbn l" onclick="LB.i=(LB.i+${n}-1)%${n};LB.z=1;lbPaint()">‹</button><button class="lbn r" onclick="LB.i=(LB.i+1)%${n};LB.z=1;lbPaint()">›</button>`:''}</div>`}
-function lbZ(d){LB.z=d===0?1:Math.min(4,Math.max(1,LB.z+(d>0?.5:-.5)));lbPaint()}
+function lbZ(d){lbSet(d===0?1:LB.z+(d>0?.5:-.5))}
+/* đặt mức phóng, giữ điểm (cx,cy) trong khung đứng yên */
+function lbSet(z,cx,cy){const b=$('#lbb'),im=$('#lbi');if(!b||!im){LB.z=z;return lbPaint()}z=Math.min(5,Math.max(1,z));const r=b.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}
+  const k=z/LB.z;const sx=(b.scrollLeft+cx)*k-cx,sy=(b.scrollTop+cy)*k-cy;LB.z=z;im.style.width=z*100+'%';b.scrollLeft=sx;b.scrollTop=sy;const t=document.querySelector('.lbt button:nth-of-type(2)');if(t)t.textContent=Math.round(z*100)+'%'}
+(function(){let d0=0,z0=1,tap=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  document.addEventListener('touchstart',e=>{if(!e.target.closest||!e.target.closest('#lbb'))return;if(e.touches.length===2){d0=dist(e.touches);z0=LB.z;e.preventDefault()}else if(e.touches.length===1){const n=Date.now();if(n-tap<300){const r=$('#lbb').getBoundingClientRect();lbSet(LB.z>1.2?1:2.5,e.touches[0].clientX-r.left,e.touches[0].clientY-r.top);e.preventDefault();tap=0}else tap=n}},{passive:false});
+  document.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2)return;e.preventDefault();const r=$('#lbb').getBoundingClientRect();const cx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;lbSet(z0*dist(e.touches)/d0,cx,cy)},{passive:false});
+  document.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});
+  document.addEventListener('dblclick',e=>{if(!e.target.closest||!e.target.closest('#lbb'))return;const r=$('#lbb').getBoundingClientRect();lbSet(LB.z>1.2?1:2.5,e.clientX-r.left,e.clientY-r.top)});
+  document.addEventListener('wheel',e=>{if(!e.ctrlKey||!e.target.closest||!e.target.closest('#lbb'))return;e.preventDefault();const r=$('#lbb').getBoundingClientRect();lbSet(LB.z*(e.deltaY<0?1.1:0.9),e.clientX-r.left,e.clientY-r.top)},{passive:false})})();
 
 /* ---------- lưu & đồng bộ ---------- */
 let SYNC={st:'ok',at:Date.now(),err:''};
