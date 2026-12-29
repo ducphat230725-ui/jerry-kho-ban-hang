@@ -689,6 +689,12 @@ details.wdt[open]>summary .chev,details.wdt[open]>summary svg{transform:rotate(9
 .scanw{display:flex;align-items:center;gap:14px;padding:24px 6px}.spin{width:34px;height:34px;border:4px solid #EADFCF;border-top-color:#C8861F;border-radius:50%;animation:jbSpin .9s linear infinite;flex:none}@keyframes jbSpin{to{transform:rotate(360deg)}}
 .scl{display:flex;flex-direction:column;gap:8px}.sci{border:1px solid var(--line);border-radius:12px;padding:10px}.sci.nw{border-color:#F1C9C4;background:#FFF7F6}.sci.off{opacity:.55}
 .gy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding:7px 9px;border-radius:10px;background:#EEF3FB;color:#2F4F7A;font-size:12.5px;line-height:1.4}.gy .ico{width:16px;height:16px;flex:none}.gy span{flex:1;min-width:160px}
+.sci{background:#fff;border-color:#E3D6C6;box-shadow:0 1px 3px rgba(60,40,20,.10)}.sci.nw{background:#fff;border-color:#E9A79F;border-left:4px solid #D9574A}
+.sci select,.sci input{background:#fff}
+.sci.nw{background:#FDECEA;border:1px solid transparent;border-left:1px solid transparent}
+.sci.nw{background:#FFF7F6;border:1px solid #F1C9C4;box-shadow:none}
+.btn.huy{flex:none;background:#fff;border:1px solid var(--line);color:#8A6E55;font-weight:600;padding:0 12px;white-space:nowrap}.btn.huy .ico{width:16px;height:16px}
+.btn.huy.arm{background:#FDECEA;border-color:#E9A79F;color:#B3392D}
 </style>
 </head>
 <body>
@@ -1442,8 +1448,8 @@ function scanSheet(){if(!SC)return;let h=`<div class="hd"><b class="grow">Đọc
   else{const R=SC.res;const ms=R.sup&&S.sups.find(s=>s.id===R.sup);
     h+=`<div class="card pad sm" style="margin:0">${ms?`<b>${esc(ms.name)}</b>`:R.supName?`<b>${esc(R.supName)}</b>`:''}${R.inv?` · phiếu <b>${esc(R.inv)}</b>`:''}${R.total?` · tổng <b>${fm(R.total)}</b>`:''}${R.vat?` · <b>có VAT</b>`:''}${R.note?`<div class="xs" style="color:var(--warn);margin-top:4px">${esc(R.note)}</div>`:''}</div>
     <div class="xs mut">Kiểm tra từng dòng. Sai món thì chọn lại, app sẽ nhớ tên trên phiếu cho lần sau. Món chưa có thì để “Mặt hàng mới”, kế toán sẽ được báo.</div><div class="list scl">${SC.lines.map((l,i)=>{const c=l.nw?CONF.moi:CONF[l.conf]||CONF.vua;const it=l.id?item(l.id):null;
-      return `<div class="sci ${l.nw?'nw':''} ${l.off?'off':''}"><div class="row" style="gap:6px;align-items:flex-start"><div class="grow"><div class="xs mut">Trên phiếu: <b style="color:var(--ink)">${esc(l.raw)}</b>${l.q?` · ${fq(l.q)} ${esc(l.conv||l.dv)}`:''}${l.conv?` <span class="xs">(đã đổi ra ${esc(it?it.unit:'')})</span>`:''}</div><span class="pill ${l.off?'':c[1]}" style="margin-top:4px">${l.off?'đã bỏ':c[0]}</span>${!l.off&&l.nw&&l.gy?gyTxt(l.gy,`SC.lines[${i}].id='${l.gy.id||''}';SC.lines[${i}].nw=false;SC.lines[${i}].conf='cao';scanSheet()`):''}</div>${l.off?`<button class="btn sm" onclick="SC.lines[${i}].off=0;scanSheet()">Lấy lại</button>`:xb(`SC.lines[${i}].off=1;scanSheet()`)}</div>
-      ${l.off?'':`<div class="row" style="gap:6px;margin-top:6px"><select class="inp grow" onchange="const v=this.value;SC.lines[${i}].nw=v==='__new';SC.lines[${i}].id=v==='__new'?'':v;SC.lines[${i}].conf=v===SC.lines[${i}].id0?SC.lines[${i}].conf:'cao';scanSheet()"><option value="__new" ${l.nw?'selected':''}>— Mặt hàng mới (báo kế toán) —</option>${ACT().map(x=>`<option value="${esc(x.id)}" ${l.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><input class="inp" style="width:70px;text-align:right" inputmode="decimal" value="${fq(l.q)}" onchange="SC.lines[${i}].q=num(this.value)||0"><span class="un">${it?esc(it.unit):esc(l.dv)}</span></div>`}</div>`}).join('')}</div>
+      return `<div class="sci ${l.nw?'nw':''} ${l.off?'off':''}"><div class="row" style="gap:6px;align-items:flex-start"><div class="grow"><div class="xs mut">Trên phiếu: <b style="color:var(--ink)">${esc(l.raw)}</b>${l.q?` · ${fq(l.q)} ${esc(l.conv||l.dv)}`:''}${l.conv?` <span class="xs">(đã đổi ra ${esc(it?it.unit:'')})</span>`:''}</div><span class="pill ${l.off?'':c[1]}" style="margin-top:4px">${l.off?'đã bỏ':c[0]}</span>${!l.off&&l.nw&&l.gy?gyTxt(l.gy,`SC.lines[${i}].id='${l.gy.id||''}';SC.lines[${i}].nw=false;SC.lines[${i}].conf='cao';SC.lines[${i}].gyOk=1;scanSheet()`):''}${!l.off&&l.gyOk&&!l.nw?`<div class="gy">${I('spark')}<span>Đã chọn theo gợi ý AI: <b>${esc(it?it.name:'')}</b></span><button class="btn sm" onclick="Object.assign(SC.lines[${i}],{id:'',nw:true,conf:'moi',gyOk:0});scanSheet()">↶ Bỏ chọn</button></div>`:''}</div>${l.off?`<button class="btn sm" onclick="SC.lines[${i}].off=0;scanSheet()">Lấy lại</button>`:xb(`SC.lines[${i}].off=1;scanSheet()`)}</div>
+      ${l.off?'':`<div class="row" style="gap:6px;margin-top:6px"><select class="inp grow" onchange="const v=this.value;SC.lines[${i}].gyOk=0;SC.lines[${i}].nw=v==='__new';SC.lines[${i}].id=v==='__new'?'':v;SC.lines[${i}].conf=v===SC.lines[${i}].id0?SC.lines[${i}].conf:'cao';scanSheet()"><option value="__new" ${l.nw?'selected':''}>— Mặt hàng mới (báo kế toán) —</option>${ACT().map(x=>`<option value="${esc(x.id)}" ${l.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><input class="inp" style="width:70px;text-align:right" inputmode="decimal" value="${fq(l.q)}" onchange="SC.lines[${i}].q=num(this.value)||0"><span class="un">${it?esc(it.unit):esc(l.dv)}</span></div>`}</div>`}).join('')}</div>
     <button class="btn pri full" onclick="scanApply()">${I('tick')}Điền vào phiếu nhận</button><button class="btn full" onclick="SC=null;closeSheet()">Bỏ, nhập tay</button>`}
   sheet(h+'</div>')}
 function scanApply(){const L=SC.lines.filter(l=>!l.off&&(l.q>0));const R=SC.res;const ctx=SC.ctx;
@@ -1478,6 +1484,9 @@ function unkAssign(oid,j,itId){const id=itId||($('#uk'+j)||{}).value;if(!id){toa
 function unkDrop(oid,j){const o=cp(S.orders.find(x=>x.id===oid));o.unk.splice(j,1);if(!o.unk.length)delete o.unk;put('o',o);commit('Đã bỏ dòng này')}
 
 let ND={lines:[{it:'',q:''}]};
+function tap2(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed=1;const t=b.innerHTML;b.classList.add('arm');b.textContent='Bấm lần nữa để huỷ';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.armed;b.classList.remove('arm');b.innerHTML=t}},3000)}
+function ndHuy(){ND={lines:[{it:'',q:''}]};SC=null;PHOTOS=[];PHK='';go('ngoaidon');toast('Đã huỷ phiếu, nhập lại từ đầu')}
+function nbHuy(){NB=nbNew();SC=null;PHOTOS=[];PHK='';go('nbTao');toast('Đã huỷ phiếu, nhập lại từ đầu')}
 V.ngoaidon=()=>{phFor('nd');
   let h=hdr('Nhập ngoài đơn')+`<div class="wrap"><div class="card pad sm" style="background:var(--honeyBg)">Dùng khi mua gấp không có đơn đặt trước. Hàng vào tồn ngay, kế toán được báo để kiểm lại giá.</div>${ND.scan?`<div class="today" style="background:var(--okBg,#E6F3EA);border-color:#CDE6D4;color:var(--ok)">${I('tick')}<div class="sm">Đã điền theo ảnh phiếu${ND.scan.inv?' '+esc(ND.scan.inv):''}. Kiểm tra lại trước khi lưu.</div></div>`:scanBtn('nd')}<div class="card pad fx">
   <label class="f">Mua ở đâu<select class="inp" id="ndSup"><option value="">Mua lẻ (ghi tên bên dưới)</option>${S.sups.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
@@ -1486,7 +1495,7 @@ V.ngoaidon=()=>{phFor('nd');
   h+=unkList(ND.unk,'ND.unk');
   h+=`<div class="card pad fx"><label class="f">Số tiền trên hoá đơn (nếu biết)<input class="inp" id="ndBill" inputmode="numeric" placeholder="Để trống nếu chưa rõ"></label><label class="f">Lý do mua ngoài đơn (bắt buộc)<textarea class="inp" id="ndWhy" placeholder="Ví dụ: hết giấy ăn giữa ca"></textarea></label>
   <div class="f">Ảnh hoá đơn, hàng (tối đa ${PMAX} ảnh)${phEdit('Chụp ảnh hoá đơn')}</div></div>`;
-  h+=`<div style="height:60px"></div><div class="sticky"><button class="btn pri full" onclick="saveND()">Lưu và báo kế toán</button></div>`;
+  h+=`<div style="height:60px"></div><div class="sticky"><button class="btn huy" onclick="tap2(this,ndHuy)">${I('x')}Huỷ phiếu</button><button class="btn pri grow" onclick="saveND()">Lưu và báo kế toán</button></div>`;
   setTimeout(()=>{if(ND.f){$('#ndSup').value=ND.f.s;$('#ndName').value=ND.f.n;$('#ndBill').value=ND.f.b;$('#ndWhy').value=ND.f.w}});
   return h+'</div>';
 };
@@ -1946,7 +1955,7 @@ V.nbTao=()=>{if(!NB)NB=nbNew();phFor('nb');const sp=NB.sup?sup(NB.sup):null;cons
   if(L.length&&NB.kho!=='TONG'){if(c){const rows=L.map(l=>{const cl=c.lines.find(z=>z.it===l.it);const q=num(l.q);if(!cl)return `<li>${esc(item(l.it).name)}: lần kiểm này không đếm món này, tồn sẽ tăng ${fq(q)}</li>`;const t0=-cl.used,t1=t0-q;return `<li>${esc(item(l.it).name)}: ${t0>0?'thừa +'+fq(t0):'không thừa'} → ${t1>0?'còn thừa +'+fq(t1):t1===0?'hết thừa':'tính thành đã dùng thêm '+fq(-t1)}</li>`}).join('');
       h+=`<div class="today honey" style="align-items:flex-start">${I('check')}<div class="sm">Lần kiểm kê <b>${ddw(c.d)}</b> (${esc(c.code||'')}) đã đếm số thật sau ngày trên phiếu, nên <b>tồn hiện tại giữ nguyên</b>. Phiếu này bù vào phần chênh của lần kiểm đó:<ul style="margin:6px 0 0 18px;padding:0">${rows}</ul></div></div>`}
     else h+=`<div class="today honey">${I('box')}<div class="sm">Chưa có lần kiểm kê nào sau ngày trên phiếu, nên tồn ${KHO_NAME[NB.kho]} sẽ <b>tăng thêm</b> theo phiếu này.</div></div>`}
-  h+=`<div style="height:60px"></div><div class="sticky"><div class="grow"><div class="xs mut">${L.length} dòng</div><b class="num tred">${fm(tot)}</b></div><button class="btn pri" ${L.length?'':'disabled'} onclick="nbSave()">${I('tick')}Lưu phiếu</button></div>`;
+  h+=`<div style="height:60px"></div><div class="sticky"><div class="grow"><div class="xs mut">${L.length} dòng</div><b class="num tred">${fm(tot)}</b></div><button class="btn huy" onclick="tap2(this,nbHuy)">${I('x')}Huỷ</button><button class="btn pri" ${L.length?'':'disabled'} onclick="nbSave()">${I('tick')}Lưu phiếu</button></div>`;
   return h+'</div>'};
 V.nbTao.noNav=true;
 function nbSave(){const u=me();const L=NB.lines.filter(l=>l.it&&num(l.q)>0);if((NB.unk||[]).length){toast('Còn '+NB.unk.length+' dòng chưa có trong danh mục: chọn món, tạo mới hoặc bấm × để bỏ');return}if(!L.length){toast('Chưa có mặt hàng');return}
